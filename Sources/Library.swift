@@ -100,3 +100,48 @@ final class LibraryDatabase: @unchecked Sendable {
         } catch { try? execute("ROLLBACK"); throw error }
     }
 }
+
+struct SearchHit: Identifiable, Hashable, Sendable {
+    var navigationID = UUID()
+    var novelID: UUID
+    var chapterID: UUID?
+    var field: String
+    var offset: Int
+    var length: Int
+    var workTitle: String
+    var location: String
+    var excerpt: String
+    var id: String { "\(novelID)-\(chapterID?.uuidString ?? "work")-\(field)-\(offset)" }
+}
+
+enum LibrarySearch {
+    /// Literal, case-insensitive search; bounded results keep very short queries inexpensive.
+    static func find(in novels: [Novel], query: String, limit: Int = 200) -> [SearchHit] {
+        guard !query.isEmpty, limit > 0 else { return [] }
+        var hits: [SearchHit] = []
+        for novel in novels {
+            var fields: [(String, UUID?, String, String)] = [("作品名", nil, "作品名", novel.title)]
+            for chapter in novel.chapters {
+                fields.append(("章名", chapter.id, chapter.title + "・章名", chapter.title))
+                fields.append(("執筆", chapter.id, chapter.title, chapter.text))
+            }
+            fields += [("プロット", nil, "プロット", novel.writingNotes?.plot ?? ""),
+                       ("アイデア", nil, "アイデア", novel.writingNotes?.ideas ?? ""),
+                       ("メモ", nil, "メモ", novel.writingNotes?.memo ?? "")]
+            for (field, chapter, label, string) in fields {
+                let text = string as NSString
+                var start = 0
+                while start < text.length {
+                    let range = text.range(of: query, options: [.caseInsensitive], range: NSRange(location: start, length: text.length - start))
+                    guard range.location != NSNotFound else { break }
+                    let excerptStart = max(0, range.location - 24)
+                    let excerptRange = text.rangeOfComposedCharacterSequences(for: NSRange(location: excerptStart, length: min(text.length - excerptStart, range.length + 60)))
+                    hits.append(SearchHit(novelID: novel.id, chapterID: chapter, field: field, offset: range.location, length: range.length, workTitle: novel.title, location: label, excerpt: text.substring(with: excerptRange).replacingOccurrences(of: "\n", with: " ")))
+                    if hits.count >= limit { return hits }
+                    start = range.location + max(1, range.length)
+                }
+            }
+        }
+        return hits
+    }
+}

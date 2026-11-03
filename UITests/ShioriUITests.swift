@@ -1,6 +1,143 @@
 import XCTest
 
 final class ShioriUITests: XCTestCase {
+    @MainActor func testCustomInputShortcutRegistration() throws {
+        let app = XCUIApplication()
+        app.launch()
+        if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["新しい作品"].tap()
+        let title = app.textFields["novelTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap(); title.typeText("Custom Shortcut Check\n")
+        let editor = app.textViews["chapterEditor"]
+        editor.tap(); editor.typeText("ab")
+        app.buttons["カーソルを左へ"].tap()
+        let shortcut = app.buttons["inputShortcut-0"]
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
+        shortcut.press(forDuration: 1)
+        app.buttons["登録文字を変更"].tap()
+        let field = app.alerts.textFields["shortcutValue"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        let previous = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count))
+        XCTAssertFalse(app.alerts.buttons["保存"].isEnabled)
+        field.typeText("XYZ")
+        app.alerts.buttons["保存"].tap()
+        XCTAssertEqual(editor.value as? String, "ab", "Long press must not insert text")
+        XCTAssertEqual(shortcut.label, "XYZ")
+        shortcut.tap()
+        editor.typeText("Q")
+        XCTAssertEqual(editor.value as? String, "aXYZQb", "Registration must preserve the insertion point")
+        shortcut.press(forDuration: 1)
+        app.buttons["登録文字を変更"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap(); field.typeText("CANCEL")
+        app.alerts.buttons["キャンセル"].tap()
+        XCTAssertEqual(shortcut.label, "XYZ")
+        XCTAssertEqual(editor.value as? String, "aXYZQb")
+        app.buttons["完了"].tap()
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.staticTexts["保存済み · この端末"].waitForExistence(timeout: 5))
+        app.terminate(); app.launch()
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.tap()
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
+        XCTAssertEqual(shortcut.label, "XYZ")
+        let configured = XCTAttachment(screenshot: app.screenshot())
+        configured.name = "Registered input shortcut after relaunch"
+        configured.lifetime = .keepAlways
+        add(configured)
+        app.buttons["完了"].tap()
+        app.buttons["tab-メモ"].tap()
+        let notes = app.textViews["notesEditor"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        notes.tap(); shortcut.tap()
+        XCTAssertEqual(notes.value as? String, "XYZ", "Registration must be shared by notes and body")
+        shortcut.press(forDuration: 1)
+        app.buttons["初期値に戻す"].tap()
+        XCTAssertEqual(shortcut.label, "「")
+        XCTAssertEqual(notes.value as? String, "XYZ", "Reset must not insert text")
+        app.buttons["inputShortcut-1"].tap()
+        app.buttons["inputShortcut-2"].tap()
+        XCTAssertEqual(notes.value as? String, "XYZ」…")
+        app.buttons["完了"].tap()
+        app.buttons["tab-執筆"].tap()
+        editor.tap()
+        XCTAssertEqual(shortcut.label, "「")
+        app.buttons["完了"].tap()
+    }
+
+    @MainActor func testInputToolbarTabsAndCrossWorkSearch() throws {
+        let app = XCUIApplication()
+        app.launch()
+        if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["新しい作品"].tap()
+        let title = app.textFields["novelTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let suffix = String(UUID().uuidString.prefix(6))
+        title.tap(); title.typeText("Input Check " + suffix + "\n")
+        let body = app.textViews["chapterEditor"]
+        body.tap(); body.typeText("ab")
+        app.buttons["カーソルを左へ"].tap()
+        app.buttons["「"].tap()
+        app.buttons["」"].tap()
+        app.buttons["…"].tap()
+        app.buttons["カーソルを右へ"].tap()
+        body.typeText("Z")
+        XCTAssertEqual(body.value as? String, "a「」…bZ")
+        let toolbar = XCTAttachment(screenshot: app.screenshot())
+        toolbar.name = "Input helper toolbar"
+        toolbar.lifetime = .keepAlways
+        add(toolbar)
+        let query = "Needle" + suffix
+        body.typeText(" " + query + " body.")
+        app.buttons["完了"].tap()
+        app.buttons["tab-メモ"].tap()
+        let notes = app.textViews["notesEditor"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        notes.tap(); notes.typeText("Memo " + query + ".")
+        app.buttons["完了"].tap()
+        app.buttons["tab-執筆"].tap()
+        app.buttons["保存"].tap()
+        XCTAssertTrue(app.staticTexts["保存済み · この端末"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["新しい作品"].tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap(); title.typeText("Other Work " + suffix + "\n")
+        body.tap(); body.typeText(query + " in another work.")
+        app.buttons["完了"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["作品横断検索"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap(); search.typeText(query)
+        let result = app.buttons.matching(identifier: "searchResult").matching(NSPredicate(format: "label CONTAINS %@", "メモ")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        let searchImage = XCTAttachment(screenshot: app.screenshot())
+        searchImage.name = "Cross work search"
+        searchImage.lifetime = .keepAlways
+        add(searchImage)
+        result.tap()
+        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["novelTitle"].value as? String, "Input Check " + suffix)
+        XCTAssertEqual(notes.value as? String, "Memo " + query + ".")
+        notes.tap()
+        // Tapping moves the insertion point; run the search again to test selected result replacement.
+        app.buttons["完了"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["作品横断検索"].tap()
+        search.tap(); search.typeText(query)
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        result.tap()
+        // A keyboard focus tap would collapse the selection, so only inspect the jump here.
+        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        app.buttons["tab-執筆"].tap()
+        XCTAssertEqual(body.value as? String, "a「」…bZ " + query + " body.")
+        let tabs = XCTAttachment(screenshot: app.screenshot())
+        tabs.name = "Four writing tabs"
+        tabs.lifetime = .keepAlways
+        add(tabs)
+    }
+
     @MainActor func testLayoutChaptersNotesAndFont() throws {
         let app = XCUIApplication()
         app.launch()
@@ -8,8 +145,8 @@ final class ShioriUITests: XCTestCase {
         app.buttons["新しい作品"].tap()
         let title = app.textFields["novelTitle"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["writingLabel"].exists)
-        XCTAssertLessThan(app.staticTexts["writingLabel"].frame.midX, app.frame.width / 2)
+        XCTAssertTrue(app.buttons["tab-執筆"].exists)
+        XCTAssertLessThan(app.buttons["tab-執筆"].frame.midX, app.frame.width / 2)
         title.tap()
         XCTAssertTrue((title.value as? String ?? "").isEmpty || title.value as? String == "作品名")
         let name = "Layout Check " + String(UUID().uuidString.prefix(6))
@@ -44,15 +181,16 @@ final class ShioriUITests: XCTestCase {
         XCTAssertEqual(app.textViews["chapterEditor"].value as? String, "Keep this text.")
         app.buttons["novelMenu"].tap(); app.buttons["文字を大きく"].tap()
         app.buttons["novelMenu"].tap(); app.buttons["文字を小さく"].tap()
-        app.buttons["novelMenu"].tap(); app.buttons["プロット・アイデア・メモ"].tap()
+        app.buttons["tab-プロット"].tap()
         let notes = app.textViews["notesEditor"]
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
         notes.tap(); notes.typeText("Plot saved.")
-        app.segmentedControls.buttons["アイデア"].tap()
+        app.buttons["tab-アイデア"].tap()
         notes.tap(); notes.typeText("Idea saved.")
-        app.segmentedControls.buttons["メモ"].tap()
+        app.buttons["tab-メモ"].tap()
         notes.tap(); notes.typeText("Memo saved.")
-        app.buttons["閉じる"].firstMatch.tap()
+        app.buttons["完了"].tap()
+        app.buttons["tab-執筆"].tap()
         app.buttons["保存"].tap()
         XCTAssertTrue(app.staticTexts["保存済み · この端末"].waitForExistence(timeout: 5))
         app.terminate(); app.launch()
@@ -60,18 +198,18 @@ final class ShioriUITests: XCTestCase {
         XCTAssertEqual(app.textFields["novelTitle"].value as? String, name)
         XCTAssertEqual(app.textFields["chapterTitle"].value as? String, "First")
         XCTAssertEqual(app.textViews["chapterEditor"].value as? String, "Keep this text.")
-        app.buttons["novelMenu"].tap(); app.buttons["プロット・アイデア・メモ"].tap()
+        app.buttons["tab-プロット"].tap()
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
         XCTAssertEqual(notes.value as? String, "Plot saved.")
-        app.segmentedControls.buttons["アイデア"].tap()
+        app.buttons["tab-アイデア"].tap()
         XCTAssertEqual(notes.value as? String, "Idea saved.")
-        app.segmentedControls.buttons["メモ"].tap()
+        app.buttons["tab-メモ"].tap()
         XCTAssertEqual(notes.value as? String, "Memo saved.")
         let material = XCTAttachment(screenshot: app.screenshot())
         material.name = "Notes after relaunch"
         material.lifetime = .keepAlways
         add(material)
-        app.buttons["閉じる"].firstMatch.tap()
+        app.buttons["tab-執筆"].tap()
         app.buttons["infoButton"].firstMatch.tap()
         for _ in 0..<8 { app.scrollViews.firstMatch.swipeUp() }
         XCTAssertTrue(app.staticTexts["rightsNotice"].exists)

@@ -18,14 +18,18 @@ struct NovelView: View {
     let changed: () -> Void
     let flush: () -> Void
     let duplicate: () -> Void
+    let searchTarget: SearchHit?
+    let openSearch: () -> Void
     @State private var chapterID: UUID?
     @State private var jump = EditorJump(offset: 0)
     @State private var position = 0
     @State private var showingBookmarks = false
     @State private var showingInfo = false
     @State private var showingChapters = false
-    @State private var showingNotes = false
-    @AppStorage("editorFontSize") private var editorFontSize = 18.0
+    @State private var activeTab = "執筆"
+    @State private var pendingChapterSearch: SearchHit?
+    @State private var notesJump = EditorJump(offset: 0)
+    @AppStorage("editorFontSize") private var editorFontSize = 16.0
     @State private var exporting = false
     @State private var exportError: String?
     private var index: Int? { novel.chapters.firstIndex { $0.id == chapterID } }
@@ -34,6 +38,7 @@ struct NovelView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 ClearTitleField(label: "作品名", text: $novel.title, identifier: "novelTitle").font(.headline)
+                if activeTab == "執筆" {
                 HStack {
                     Picker("章", selection: $chapterID) {
                         ForEach(novel.chapters) { chapter in Text(chapter.title.isEmpty ? "無題の章" : chapter.title).tag(Optional(chapter.id)) }
@@ -41,9 +46,19 @@ struct NovelView: View {
                     Button { showingChapters = true } label: { Label("章の管理", systemImage: "list.bullet") }.labelStyle(.iconOnly).accessibilityIdentifier("chapterManager")
                     Button { let chapter = Chapter(); novel.chapters.append(chapter); chapterID = chapter.id } label: { Label("章を追加", systemImage: "plus") }.labelStyle(.iconOnly)
                 }
+                }
             }.padding(.horizontal, 16).padding(.vertical, 6)
             Divider()
-            if let index {
+            if activeTab != "執筆" {
+                PositionEditor(text: noteContent, chapterID: novel.id, jump: notesJump, fontSize: editorFontSize, tracksPosition: false, accessibilityID: "notesEditor", accessibilityName: activeTab) { _ in }
+                    .id(activeTab)
+                HStack {
+                    Text("\(activeTab) · \(noteContent.wrappedValue.count)文字")
+                    Spacer()
+                    Text(status)
+                    Button("保存", action: flush)
+                }.font(.caption).foregroundStyle(.secondary).padding(12)
+            } else if let index {
                 ClearTitleField(label: "章の名前", text: $novel.chapters[index].title, identifier: "chapterTitle")
                     .font(.subheadline).padding(.horizontal, 16).padding(.vertical, 6)
                 PositionEditor(text: $novel.chapters[index].text, chapterID: novel.chapters[index].id, jump: jump, fontSize: editorFontSize) { position = $0 }
@@ -65,25 +80,19 @@ struct NovelView: View {
         #endif
         .toolbar {
             #if os(iOS)
-            ToolbarItem(placement: .topBarLeading) { Text("執筆").font(.subheadline).foregroundStyle(.secondary).accessibilityIdentifier("writingLabel") }
+            ToolbarItem(placement: .topBarLeading) { tabs }
             #else
-            ToolbarItem(placement: .navigation) { Text("執筆").font(.subheadline).foregroundStyle(.secondary) }
-            #endif
-            #if os(iOS)
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("完了") { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-            }
+            ToolbarItem(placement: .navigation) { tabs }
             #endif
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Section("本文の文字サイズ · \(Int(editorFontSize))") {
                         Button("文字を大きく", systemImage: "textformat.size.larger") { editorFontSize = min(32, editorFontSize + 2) }.disabled(editorFontSize >= 32).accessibilityIdentifier("fontIncrease")
                         Button("文字を小さく", systemImage: "textformat.size.smaller") { editorFontSize = max(12, editorFontSize - 2) }.disabled(editorFontSize <= 12).accessibilityIdentifier("fontDecrease")
-                        Button("標準サイズに戻す") { editorFontSize = 18 }
+                        Button("標準サイズに戻す") { editorFontSize = 16 }
                     }
                     Button("章の並べ替え・削除", systemImage: "list.bullet") { showingChapters = true }
-                    Button("プロット・アイデア・メモ", systemImage: "note.text") { showingNotes.toggle() }
+                    Button("作品横断検索", systemImage: "magnifyingglass", action: openSearch)
                     Divider()
                     Button("ここにしおりを挟む", systemImage: "bookmark") { addBookmark() }.disabled(index == nil)
                     Button("しおり一覧", systemImage: "list.bullet") { showingBookmarks = true }
@@ -95,11 +104,6 @@ struct NovelView: View {
                 Button { showingInfo = true } label: { Label("Info・使い方", systemImage: "info.circle") }.accessibilityIdentifier("infoButton")
             }
         }
-        .inspector(isPresented: $showingNotes) {
-            WritingNotesView(novel: $novel, fontSize: editorFontSize) { showingNotes = false; flush() }
-                .inspectorColumnWidth(min: 260, ideal: 320, max: 440)
-        }
-        .onChange(of: showingNotes) { if !showingNotes { flush() } }
         .sheet(isPresented: $showingChapters) {
             ChapterManager(novel: $novel, selected: $chapterID, persist: { changed(); flush() })
         }
@@ -146,12 +150,67 @@ struct NovelView: View {
             let saved = UserDefaults.standard.string(forKey: chapterKey).flatMap(UUID.init(uuidString:))
             chapterID = novel.chapters.first(where: { $0.id == saved })?.id ?? novel.chapters.first?.id
             restorePosition()
+            applySearchTarget()
         }
+        .onChange(of: searchTarget) { applySearchTarget() }
         .onChange(of: novel) { changed() }
         .onChange(of: chapterID) {
             if let chapterID { UserDefaults.standard.set(chapterID.uuidString, forKey: chapterKey) }
             restorePosition()
+            if let hit = pendingChapterSearch, hit.chapterID == chapterID {
+                jump = EditorJump(offset: hit.offset, length: hit.length)
+                pendingChapterSearch = nil
+            }
             flush()
+        }
+    }
+    private var tabs: some View {
+        HStack(spacing: 6) {
+            ForEach(["執筆", "プロット", "アイデア", "メモ"], id: \.self) { tab in
+                Button {
+                    flush()
+                    notesJump = EditorJump(offset: 0)
+                    activeTab = tab
+                } label: {
+                    Text(tab).font(.system(size: 13, weight: activeTab == tab ? .bold : .regular))
+                        .foregroundStyle(activeTab == tab ? Color.accentColor : Color.secondary)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("tab-" + tab)
+                .accessibilityAddTraits(activeTab == tab ? .isSelected : [])
+            }
+        }.fixedSize(horizontal: true, vertical: false)
+    }
+    private var noteContent: Binding<String> {
+        Binding(get: {
+            switch activeTab {
+            case "プロット": return novel.writingNotes?.plot ?? ""
+            case "アイデア": return novel.writingNotes?.ideas ?? ""
+            default: return novel.writingNotes?.memo ?? ""
+            }
+        }, set: { value in
+            if novel.writingNotes == nil { novel.writingNotes = WritingNotes() }
+            switch activeTab {
+            case "プロット": novel.writingNotes?.plot = value
+            case "アイデア": novel.writingNotes?.ideas = value
+            default: novel.writingNotes?.memo = value
+            }
+        })
+    }
+    private func applySearchTarget() {
+        guard let hit = searchTarget, hit.novelID == novel.id else { return }
+        if ["プロット", "アイデア", "メモ"].contains(hit.field) {
+            activeTab = hit.field
+            notesJump = EditorJump(offset: hit.offset, length: hit.length)
+        } else {
+            activeTab = "執筆"
+            if let id = hit.chapterID {
+                ReadingPosition.save(hit.field == "執筆" ? hit.offset : 0, chapter: id)
+                if chapterID != id && hit.field == "執筆" { pendingChapterSearch = hit }
+                chapterID = id
+            }
+            jump = EditorJump(offset: hit.field == "執筆" ? hit.offset : 0, length: hit.field == "執筆" ? hit.length : 0)
         }
     }
     private func restorePosition() {
@@ -241,46 +300,5 @@ struct ChapterManager: View {
                 Button("キャンセル", role: .cancel) { deletion = nil }
             } message: { chapter in Text("「\(chapter.title)」の本文と、この章のしおりを削除します。この操作は取り消せません。") }
         }.frame(minWidth: 320, minHeight: 320)
-    }
-}
-
-struct WritingNotesView: View {
-    @Binding var novel: Novel
-    let fontSize: Double
-    let close: () -> Void
-    @State private var category = "プロット"
-    private let categories = ["プロット", "アイデア", "メモ"]
-    private var content: Binding<String> {
-        Binding(get: {
-            switch category {
-            case "プロット": return novel.writingNotes?.plot ?? ""
-            case "アイデア": return novel.writingNotes?.ideas ?? ""
-            default: return novel.writingNotes?.memo ?? ""
-            }
-        }, set: { value in
-            if novel.writingNotes == nil { novel.writingNotes = WritingNotes() }
-            switch category {
-            case "プロット": novel.writingNotes?.plot = value
-            case "アイデア": novel.writingNotes?.ideas = value
-            default: novel.writingNotes?.memo = value
-            }
-        })
-    }
-    var body: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text("作品の資料").font(.headline)
-                Spacer()
-                Button("閉じる", action: close)
-            }
-            Picker("資料の種類", selection: $category) {
-                ForEach(categories, id: \.self) { Text($0) }
-            }.pickerStyle(.segmented)
-            TextEditor(text: content)
-                .font(.system(size: fontSize)).lineSpacing(5)
-                .accessibilityLabel(category).accessibilityIdentifier("notesEditor")
-            Text("作品と一緒に自動保存します。本文の文字数・TXTには含みません。")
-                .font(.caption).foregroundStyle(.secondary)
-        }.padding().presentationDetents([.large])
     }
 }

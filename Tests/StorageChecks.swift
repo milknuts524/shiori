@@ -34,6 +34,18 @@ import SQLite3
         precondition(copy.bookmarks?.first?.chapterID == copy.chapters[0].id)
         precondition(copy.bookmarks?.first?.id != novel.bookmarks?.first?.id)
         precondition(novel.plainText == "保存テスト\n\n一章\n\n日本語\n🌸が\n\n二章\n\n続き")
+        var searchable = Novel(title: "Moon", chapters: [Chapter(title: "Moon chapter", text: "🌸Moon moon日本語")])
+        searchable.writingNotes = WritingNotes(plot: "Moon plot", ideas: "Moon idea", memo: "Moon memo")
+        let results = LibrarySearch.find(in: [searchable], query: "moon")
+        precondition(results.count == 7)
+        precondition(Set(results.map(\.id)).count == results.count)
+        let bodyResults = results.filter { $0.field == "執筆" }
+        precondition(bodyResults.map(\.offset) == [2, 7])
+        precondition(bodyResults.allSatisfy { ($0.length == 4) })
+        precondition(LibrarySearch.find(in: [searchable], query: "日本語").count == 1)
+        precondition(LibrarySearch.find(in: [searchable], query: "").isEmpty)
+        precondition(LibrarySearch.find(in: [searchable], query: ".*").isEmpty)
+        precondition(LibrarySearch.find(in: [searchable, searchable], query: "Moon", limit: 2).count == 2)
         do {
             let db = try LibraryDatabase(url: url)
             try db.save(novel)
@@ -61,6 +73,6 @@ import SQLite3
         // Invalid data must fail to load rather than silently become an empty library.
         sqlite3_exec(lock, "UPDATE works SET payload = X'00'", nil, nil, nil)
         do { _ = try blocked.load(); fatalError("Expected decoding failure") } catch {}
-        print("PASS: Unicode, chapter order, replacement, reopen, 101 works, failed transaction, corrupt payload, legacy migration, bookmark persistence, independent duplication, TXT output, notes persistence, chapter reorder, deletion and bookmark cleanup")
+        print("PASS: Unicode, chapter order, replacement, reopen, 101 works, failed transaction, corrupt payload, legacy migration, bookmark persistence, independent duplication, TXT output, notes persistence, chapter reorder, deletion and bookmark cleanup, cross-field literal search, UTF-16 offsets and result cap")
     }
 }
