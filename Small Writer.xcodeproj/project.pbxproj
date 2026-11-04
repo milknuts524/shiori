@@ -6,16 +6,52 @@
 "objectVersion" = "56";
 "archiveVersion" = "1";
 "objects" = {
+"00000000000000000000012C" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text.plist.strings";
+"name" = "ja";
+"path" = "Resources/ja.lproj/Localizable.strings";
+"sourceTree" = "<group>";
+};
+"00000000000000000000012D" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text.plist.strings";
+"name" = "en";
+"path" = "Resources/en.lproj/Localizable.strings";
+"sourceTree" = "<group>";
+};
+"00000000000000000000012E" = {
+"isa" = "PBXVariantGroup";
+"children" = ("00000000000000000000012C","00000000000000000000012D");
+"name" = "Localizable.strings";
+"sourceTree" = "<group>";
+};
+"00000000000000000000012F" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text";
+"path" = "README.en.md";
+"sourceTree" = "<group>";
+};
+"000000000000000000000130" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "00000000000000000000012E";
+};
+"000000000000000000000131" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "00000000000000000000012F";
+};
 "00000000000000000000000A" = {
 "isa" = "PBXResourcesBuildPhase";
 "buildActionMask" = "2147483647";
-"files" = ("000000000000000000000079","00000000000000000000003D");
+"files" = ("000000000000000000000079","00000000000000000000003D","000000000000000000000130","000000000000000000000131");
 "runOnlyForDeploymentPostprocessing" = "0";
 };
 "00000000000000000000002A" = {
 "isa" = "XCBuildConfiguration";
 "buildSettings" = {
-"PRODUCT_NAME" = "$(TARGET_NAME)";
+"PRODUCT_NAME" = "Small Writer";
+"INFOPLIST_KEY_CFBundleDisplayName" = "Small Writer";
+"INFOPLIST_KEY_CFBundleName" = "Small Writer";
 "SDKROOT" = "auto";
 "DEVELOPMENT_TEAM" = "YDB85955WK";
 "SWIFT_VERSION" = "5.0";
@@ -46,7 +82,7 @@
 "000000000000000000000003" = {
 "isa" = "PBXGroup";
 "sourceTree" = "<group>";
-"children" = ("000000000000000000000078","00000000000000000000003C","000000000000000000000006","000000000000000000000004","0000000000000000000000C8");
+"children" = ("000000000000000000000078","00000000000000000000003C","000000000000000000000006","000000000000000000000004","0000000000000000000000C8","00000000000000000000012E","00000000000000000000012F");
 };
 "00000000000000000000001E" = {
 "isa" = "PBXBuildFile";
@@ -116,7 +152,9 @@
 "00000000000000000000002B" = {
 "isa" = "XCBuildConfiguration";
 "buildSettings" = {
-"PRODUCT_NAME" = "$(TARGET_NAME)";
+"PRODUCT_NAME" = "Small Writer";
+"INFOPLIST_KEY_CFBundleDisplayName" = "Small Writer";
+"INFOPLIST_KEY_CFBundleName" = "Small Writer";
 "SDKROOT" = "auto";
 "DEVELOPMENT_TEAM" = "YDB85955WK";
 "SWIFT_VERSION" = "5.0";
@@ -186,7 +224,7 @@
 "name" = "Release";
 };
 "000000000000000000000007" = {
-"path" = "Shiori.app";
+"path" = "Small Writer.app";
 "isa" = "PBXFileReference";
 "explicitFileType" = "wrapper.application";
 "sourceTree" = "BUILT_PRODUCTS_DIR";
@@ -206,7 +244,7 @@
 "sourceTree" = "<group>";
 };
 "000000000000000000000016" = {
-"path" = "ShioriApp.swift";
+"path" = "SmallWriterApp.swift";
 "isa" = "PBXFileReference";
 "lastKnownFileType" = "sourcecode.swift";
 "sourceTree" = "<group>";
@@ -219,11 +257,11 @@
 "buildConfigurationList" = "000000000000000000000008";
 "productReference" = "000000000000000000000007";
 "productType" = "com.apple.product-type.application";
-"productName" = "Shiori";
+"productName" = "Small Writer";
 "isa" = "PBXNativeTarget";
 "buildPhases" = ("000000000000000000000009","00000000000000000000000A");
 "dependencies" = ();
-"name" = "Shiori";
+"name" = "Small Writer";
 "buildRules" = ();
 };
 "000000000000000000000020" = {
@@ -233,13 +271,13 @@
 "0000000000000000000000C8" = {
 "isa" = "PBXFileReference";
 "lastKnownFileType" = "sourcecode.swift";
-"path" = "UITests/ShioriUITests.swift";
+"path" = "UITests/SmallWriterUITests.swift";
 "sourceTree" = "<group>";
 };
 "0000000000000000000000C9" = {
 "isa" = "PBXFileReference";
 "explicitFileType" = "wrapper.cfbundle";
-"path" = "ShioriUITests.xctest";
+"path" = "SmallWriterUITests.xctest";
 "sourceTree" = "BUILT_PRODUCTS_DIR";
 };
 "0000000000000000000000CA" = {
@@ -266,7 +304,7 @@
 "SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 "TARGETED_DEVICE_FAMILY" = "1,2";
 "SWIFT_VERSION" = "5.0";
-"TEST_TARGET_NAME" = "Shiori";
+"TEST_TARGET_NAME" = "Small Writer";
 };
 };
 "0000000000000000000000CD" = {
@@ -283,7 +321,7 @@
 "SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
 "TARGETED_DEVICE_FAMILY" = "1,2";
 "SWIFT_VERSION" = "5.0";
-"TEST_TARGET_NAME" = "Shiori";
+"TEST_TARGET_NAME" = "Small Writer";
 };
 };
 "0000000000000000000000CE" = {
@@ -297,7 +335,7 @@
 "containerPortal" = "000000000000000000000001";
 "proxyType" = "1";
 "remoteGlobalIDString" = "000000000000000000000005";
-"remoteInfo" = "Shiori";
+"remoteInfo" = "Small Writer";
 };
 "0000000000000000000000D0" = {
 "isa" = "PBXTargetDependency";
@@ -310,8 +348,8 @@
 "buildPhases" = ("0000000000000000000000CB");
 "buildRules" = ();
 "dependencies" = ("0000000000000000000000D0");
-"name" = "ShioriUITests";
-"productName" = "ShioriUITests";
+"name" = "SmallWriterUITests";
+"productName" = "SmallWriterUITests";
 "productReference" = "0000000000000000000000C9";
 "productType" = "com.apple.product-type.bundle.ui-testing";
 };

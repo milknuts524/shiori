@@ -1,6 +1,13 @@
 import Foundation
 import SQLite3
 
+enum L10n {
+    static func text(_ key: String) -> String { NSLocalizedString(key, value: key, comment: "") }
+    static func format(_ key: String, _ arguments: CVarArg...) -> String {
+        String(format: text(key), locale: Locale.current, arguments: arguments)
+    }
+}
+
 struct Bookmark: Codable, Identifiable, Hashable {
     var id = UUID()
     var chapterID: UUID
@@ -10,7 +17,7 @@ struct Bookmark: Codable, Identifiable, Hashable {
 
 struct Chapter: Codable, Identifiable, Hashable {
     var id = UUID()
-    var title = "新しい章"
+    var title = L10n.text("新しい章")
     var text = ""
 }
 struct WritingNotes: Codable, Hashable {
@@ -20,8 +27,8 @@ struct WritingNotes: Codable, Hashable {
 }
 struct Novel: Codable, Identifiable, Hashable {
     var id = UUID()
-    var title = "無題の作品"
-    var chapters: [Chapter] = [Chapter(title: "第一章")]
+    var title = L10n.text("無題の作品")
+    var chapters: [Chapter] = [Chapter(title: L10n.text("第一章"))]
     var modified = Date()
     var bookmarks: [Bookmark]?
     var writingNotes: WritingNotes?
@@ -40,7 +47,7 @@ struct Novel: Codable, Identifiable, Hashable {
     func duplicated() -> Novel {
         var copy = self
         copy.id = UUID()
-        copy.title += " のコピー"
+        copy.title = L10n.format("%@ のコピー", title)
         copy.modified = Date()
         var ids: [UUID: UUID] = [:]
         copy.chapters = chapters.map { chapter in
@@ -120,14 +127,14 @@ enum LibrarySearch {
         guard !query.isEmpty, limit > 0 else { return [] }
         var hits: [SearchHit] = []
         for novel in novels {
-            var fields: [(String, UUID?, String, String)] = [("作品名", nil, "作品名", novel.title)]
+            var fields: [(String, UUID?, String, String)] = [("作品名", nil, L10n.text("作品名"), novel.title)]
             for chapter in novel.chapters {
-                fields.append(("章名", chapter.id, chapter.title + "・章名", chapter.title))
+                fields.append(("章名", chapter.id, L10n.format("%@・章名", chapter.title), chapter.title))
                 fields.append(("執筆", chapter.id, chapter.title, chapter.text))
             }
-            fields += [("プロット", nil, "プロット", novel.writingNotes?.plot ?? ""),
-                       ("アイデア", nil, "アイデア", novel.writingNotes?.ideas ?? ""),
-                       ("メモ", nil, "メモ", novel.writingNotes?.memo ?? "")]
+            fields += [("プロット", nil, L10n.text("プロット"), novel.writingNotes?.plot ?? ""),
+                       ("アイデア", nil, L10n.text("アイデア"), novel.writingNotes?.ideas ?? ""),
+                       ("メモ", nil, L10n.text("メモ"), novel.writingNotes?.memo ?? "")]
             for (field, chapter, label, string) in fields {
                 let text = string as NSString
                 var start = 0

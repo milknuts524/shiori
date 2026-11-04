@@ -3,7 +3,7 @@ import SwiftUI
 struct InfoView: View {
     @Environment(\.dismiss) private var dismiss
     private var guide: String {
-        guard let url = Bundle.main.url(forResource: "README", withExtension: "md"), let text = try? String(contentsOf: url, encoding: .utf8) else { return "Shiori\n小説を書くためのローカルファーストアプリです。" }
+        guard let url = Bundle.main.url(forResource: Bundle.main.preferredLocalizations.first == "en" ? "README.en" : "README", withExtension: "md"), let text = try? String(contentsOf: url, encoding: .utf8) else { return "Small Writer\n" + L10n.text("小説を書くためのローカルファーストアプリです。") }
         return text
     }
     var body: some View {

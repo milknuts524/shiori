@@ -3,7 +3,7 @@ import Observation
 
 @MainActor @Observable final class LibraryStore {
     var novels: [Novel] = []
-    var status = "ローカル保存"
+    var status = L10n.text("ローカル保存")
     var errorMessage: String?
     var ready = false
     private var database: LibraryDatabase?
@@ -19,7 +19,7 @@ import Observation
             novels = try database.load()
             self.database = database
             ready = true
-        } catch { errorMessage = "保存データを開けませんでした。既存データは上書きしません。\n\(error.localizedDescription)" }
+        } catch { errorMessage = L10n.text("保存データを開けませんでした。既存データは上書きしません。") + "\n" + error.localizedDescription }
     }
     func create() -> UUID {
         let novel = Novel()
@@ -40,7 +40,7 @@ import Observation
         guard ready else { return }
         dirty.insert(id)
         revision += 1
-        status = "未保存"
+        status = L10n.text("未保存")
         pending?.cancel()
         pending = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
@@ -57,19 +57,19 @@ import Observation
         }
         dirty.removeAll()
         let savedRevision = revision
-        status = "保存中…"
+        status = L10n.text("保存中…")
         queue.async {
             do {
                 for novel in snapshots { try database.save(novel) }
                 Task { @MainActor in
-                    if self.revision == savedRevision && self.dirty.isEmpty { self.status = "保存済み · この端末" }
+                    if self.revision == savedRevision && self.dirty.isEmpty { self.status = L10n.text("保存済み · この端末") }
                 }
             } catch {
                 let message = error.localizedDescription
                 Task { @MainActor in
                     self.dirty.formUnion(snapshots.map(\.id))
-                    self.status = "保存に失敗"
-                    self.errorMessage = "保存できませんでした。本文は画面に保持しています。再試行してください。\n\(message)"
+                    self.status = L10n.text("保存に失敗")
+                    self.errorMessage = L10n.text("保存できませんでした。本文は画面に保持しています。再試行してください。") + "\n" + message
                 }
             }
         }

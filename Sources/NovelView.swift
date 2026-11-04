@@ -41,7 +41,7 @@ struct NovelView: View {
                 if activeTab == "執筆" {
                 HStack {
                     Picker("章", selection: $chapterID) {
-                        ForEach(novel.chapters) { chapter in Text(chapter.title.isEmpty ? "無題の章" : chapter.title).tag(Optional(chapter.id)) }
+                        ForEach(novel.chapters) { chapter in Text(chapter.title.isEmpty ? L10n.text("無題の章") : chapter.title).tag(Optional(chapter.id)) }
                     }.accessibilityIdentifier("chapterPicker")
                     Button { showingChapters = true } label: { Label("章の管理", systemImage: "list.bullet") }.labelStyle(.iconOnly).accessibilityIdentifier("chapterManager")
                     Button { let chapter = Chapter(); novel.chapters.append(chapter); chapterID = chapter.id } label: { Label("章を追加", systemImage: "plus") }.labelStyle(.iconOnly)
@@ -53,7 +53,7 @@ struct NovelView: View {
                 PositionEditor(text: noteContent, chapterID: novel.id, jump: notesJump, fontSize: editorFontSize, tracksPosition: false, accessibilityID: "notesEditor", accessibilityName: activeTab) { _ in }
                     .id(activeTab)
                 HStack {
-                    Text("\(activeTab) · \(noteContent.wrappedValue.count)文字")
+                    Text(L10n.format("%@ · %d文字", L10n.text(activeTab), noteContent.wrappedValue.count))
                     Spacer()
                     Text(status)
                     Button("保存", action: flush)
@@ -121,7 +121,7 @@ struct NovelView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text(mark.label)
-                                Text(novel.chapters.first(where: { $0.id == mark.chapterID })?.title ?? "章が見つかりません").font(.caption).foregroundStyle(.secondary)
+                                Text(novel.chapters.first(where: { $0.id == mark.chapterID })?.title ?? L10n.text("章が見つかりません")).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                         .accessibilityIdentifier("bookmarkRow")
@@ -142,7 +142,7 @@ struct NovelView: View {
                 }
             }.frame(minWidth: 300, minHeight: 300)
         }
-        .fileExporter(isPresented: $exporting, document: PlainTextDocument(text: novel.plainText), contentType: .plainText, defaultFilename: novel.title.isEmpty ? "無題の作品" : novel.title) { result in
+        .fileExporter(isPresented: $exporting, document: PlainTextDocument(text: novel.plainText), contentType: .plainText, defaultFilename: novel.title.isEmpty ? L10n.text("無題の作品") : novel.title) { result in
             if case .failure(let error) = result { exportError = error.localizedDescription }
         }
         .alert("書き出しできませんでした", isPresented: Binding(get: { exportError != nil }, set: { if !$0 { exportError = nil } })) { Button("閉じる", role: .cancel) {} } message: { Text(exportError ?? "") }
@@ -172,7 +172,7 @@ struct NovelView: View {
                     notesJump = EditorJump(offset: 0)
                     activeTab = tab
                 } label: {
-                    Text(tab).font(.system(size: 13, weight: activeTab == tab ? .bold : .regular))
+                    Text(LocalizedStringKey(tab)).font(.system(size: 13, weight: activeTab == tab ? .bold : .regular))
                         .foregroundStyle(activeTab == tab ? Color.accentColor : Color.secondary)
                         .padding(.vertical, 8)
                 }
@@ -225,7 +225,7 @@ struct NovelView: View {
         let offset = min(max(0, position), text.length)
         let range = text.rangeOfComposedCharacterSequences(for: NSRange(location: offset, length: min(32, text.length - offset)))
         let excerpt = text.substring(with: range).replacingOccurrences(of: "\n", with: " ")
-        let mark = Bookmark(chapterID: chapter.id, offset: offset, label: excerpt.isEmpty ? "\(chapter.title) のしおり" : excerpt)
+        let mark = Bookmark(chapterID: chapter.id, offset: offset, label: excerpt.isEmpty ? L10n.format("%@ のしおり", chapter.title) : excerpt)
         if novel.bookmarks == nil { novel.bookmarks = [] }
         novel.bookmarks?.append(mark)
     }
@@ -239,7 +239,7 @@ struct ClearTitleField: View {
     @State private var draft = ""
     @FocusState private var editing: Bool
     var body: some View {
-        TextField(label, text: $draft)
+        TextField(LocalizedStringKey(label), text: $draft)
             .textFieldStyle(.plain)
             .focused($editing)
             .accessibilityIdentifier(identifier)
@@ -267,7 +267,7 @@ struct ChapterManager: View {
                             dismiss()
                         } label: {
                             HStack {
-                                Text("\(index + 1). \(chapter.title.isEmpty ? "無題の章" : chapter.title)")
+                                Text("\(index + 1). \(chapter.title.isEmpty ? L10n.text("無題の章") : chapter.title)")
                                 if selected == chapter.id { Image(systemName: "checkmark") }
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }.buttonStyle(.plain)

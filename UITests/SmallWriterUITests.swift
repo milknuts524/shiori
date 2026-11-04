@@ -1,8 +1,47 @@
 import XCTest
 
-final class ShioriUITests: XCTestCase {
+final class SmallWriterUITests: XCTestCase {
+    @MainActor func testEnglishInterfaceAndLanguagePreservation() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        if !app.buttons["New Work"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["New Work"].tap()
+        let title = app.textFields["novelTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.value as? String, "Untitled Work")
+        XCTAssertEqual(app.textFields["chapterTitle"].value as? String, "Chapter 1")
+        title.tap(); title.typeText("Language Preservation Check\n")
+        let editor = app.textViews["chapterEditor"]
+        editor.tap(); editor.typeText("A story stays unchanged.")
+        XCTAssertTrue(app.buttons["Done"].exists)
+        app.buttons["inputShortcut-0"].press(forDuration: 1)
+        app.buttons["Edit Shortcut"].tap()
+        XCTAssertTrue(app.alerts["Edit Shortcut"].waitForExistence(timeout: 5))
+        app.alerts.buttons["Cancel"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertEqual(app.buttons["tab-プロット"].label, "Plot")
+        XCTAssertEqual(app.buttons["tab-アイデア"].label, "Ideas")
+        XCTAssertEqual(app.buttons["tab-メモ"].label, "Notes")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Saved · On This Device"].waitForExistence(timeout: 5))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Small Writer English editor"; screenshot.lifetime = .keepAlways; add(screenshot)
+        app.buttons["infoButton"].tap()
+        XCTAssertTrue(app.staticTexts["Small Writer — User Guide"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.value as? String, "Language Preservation Check")
+        XCTAssertEqual(editor.value as? String, "A story stays unchanged.")
+        XCTAssertEqual(app.buttons["tab-プロット"].label, "プロット")
+    }
+
     @MainActor func testCustomInputShortcutRegistration() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
         if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         app.buttons["新しい作品"].tap()
@@ -70,6 +109,7 @@ final class ShioriUITests: XCTestCase {
 
     @MainActor func testInputToolbarTabsAndCrossWorkSearch() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
         if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         app.buttons["新しい作品"].tap()
@@ -140,6 +180,7 @@ final class ShioriUITests: XCTestCase {
 
     @MainActor func testLayoutChaptersNotesAndFont() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
         if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         app.buttons["新しい作品"].tap()
@@ -223,6 +264,7 @@ final class ShioriUITests: XCTestCase {
 
     @MainActor func testWritingBookmarksInfoAndRelaunch() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
         // Return to the library if an existing work was restored.
         if app.buttons["新しい作品"].exists == false {

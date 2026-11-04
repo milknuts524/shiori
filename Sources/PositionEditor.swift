@@ -55,7 +55,7 @@ struct PositionEditor: UIViewRepresentable {
         view.font = .systemFont(ofSize: CGFloat(fontSize))
         view.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 24, right: 16)
         view.keyboardDismissMode = .interactive
-        view.accessibilityLabel = accessibilityName
+        view.accessibilityLabel = L10n.text(accessibilityName)
         view.accessibilityIdentifier = accessibilityID
         view.delegate = context.coordinator
         let accessory = UIToolbar()
@@ -64,12 +64,12 @@ struct PositionEditor: UIViewRepresentable {
             context.coordinator.shortcutItem(at: 1),
             context.coordinator.shortcutItem(at: 2),
             UIBarButtonItem(systemItem: .flexibleSpace),
-            UIBarButtonItem(title: "完了", style: .done, target: view, action: #selector(UIResponder.resignFirstResponder)),
+            UIBarButtonItem(title: L10n.text("完了"), style: .done, target: view, action: #selector(UIResponder.resignFirstResponder)),
             UIBarButtonItem(image: UIImage(systemName: "chevron.left"), style: .plain, target: context.coordinator, action: #selector(Coordinator.moveLeft)),
             UIBarButtonItem(image: UIImage(systemName: "chevron.right"), style: .plain, target: context.coordinator, action: #selector(Coordinator.moveRight))
         ]
-        accessory.items?[5].accessibilityLabel = "カーソルを左へ"
-        accessory.items?[6].accessibilityLabel = "カーソルを右へ"
+        accessory.items?[5].accessibilityLabel = L10n.text("カーソルを左へ")
+        accessory.items?[6].accessibilityLabel = L10n.text("カーソルを右へ")
         context.coordinator.textView = view
         accessory.sizeToFit()
         view.inputAccessoryView = accessory
@@ -114,15 +114,15 @@ struct PositionEditor: UIViewRepresentable {
             button.titleLabel?.font = .systemFont(ofSize: 18)
             button.titleLabel?.lineBreakMode = .byTruncatingTail
             button.accessibilityIdentifier = "inputShortcut-\(index)"
-            button.accessibilityHint = "タップで入力、長押しで登録文字を変更"
+            button.accessibilityHint = L10n.text("タップで入力、長押しで登録文字を変更")
             button.addAction(UIAction { [weak self] _ in
                 self?.insert(InputShortcuts.value(at: index))
             }, for: .touchUpInside)
             button.menu = UIMenu(children: [
-                UIAction(title: "登録文字を変更", image: UIImage(systemName: "pencil")) { [weak self] _ in
+                UIAction(title: L10n.text("登録文字を変更"), image: UIImage(systemName: "pencil")) { [weak self] _ in
                     self?.editShortcut(at: index)
                 },
-                UIAction(title: "初期値に戻す", image: UIImage(systemName: "arrow.counterclockwise")) { [weak self] _ in
+                UIAction(title: L10n.text("初期値に戻す"), image: UIImage(systemName: "arrow.counterclockwise")) { [weak self] _ in
                     InputShortcuts.reset(at: index)
                     self?.refreshShortcutButtons()
                 }
@@ -147,10 +147,10 @@ struct PositionEditor: UIViewRepresentable {
             var responder: UIResponder? = view
             while responder != nil && !(responder is UIViewController) { responder = responder?.next }
             guard let controller = responder as? UIViewController, controller.presentedViewController == nil else { return }
-            let alert = UIAlertController(title: "登録文字を変更", message: "このボタンで入力する文字を1〜100文字で登録できます。設定はすべての作品で共通です。", preferredStyle: .alert)
+            let alert = UIAlertController(title: L10n.text("登録文字を変更"), message: L10n.text("このボタンで入力する文字を1〜100文字で登録できます。設定はすべての作品で共通です。"), preferredStyle: .alert)
             alert.addTextField { field in
                 field.text = InputShortcuts.value(at: index)
-                field.placeholder = "文字・定型文"
+                field.placeholder = L10n.text("文字・定型文")
                 field.accessibilityIdentifier = "shortcutValue"
                 field.clearButtonMode = .whileEditing
                 field.autocorrectionType = .no
@@ -165,12 +165,12 @@ struct PositionEditor: UIViewRepresentable {
                     view.selectedRange = NSRange(location: start, length: min(selection.length, length - start))
                 }
             }
-            let save = UIAlertAction(title: "保存", style: .default) { [weak self, weak alert] _ in
+            let save = UIAlertAction(title: L10n.text("保存"), style: .default) { [weak self, weak alert] _ in
                 if let value = alert?.textFields?.first?.text { InputShortcuts.save(value, at: index) }
                 self?.refreshShortcutButtons()
                 restore()
             }
-            alert.addAction(UIAlertAction(title: "キャンセル", style: .cancel) { _ in restore() })
+            alert.addAction(UIAlertAction(title: L10n.text("キャンセル"), style: .cancel) { _ in restore() })
             alert.addAction(save)
             alert.preferredAction = save
             alert.textFields?.first?.addAction(UIAction { [weak save] action in

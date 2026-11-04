@@ -1,6 +1,6 @@
 import SwiftUI
 
-@main struct ShioriApp: App {
+@main struct SmallWriterApp: App {
     @State private var store = LibraryStore()
     init() { EditorPreferences.migrateStandardSize() }
     var body: some Scene {
@@ -26,7 +26,7 @@ struct LibraryView: View {
                 ForEach(store.novels) { novel in
                     NavigationLink(value: novel.id) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(novel.title.isEmpty ? "無題の作品" : novel.title).font(.headline)
+                            Text(novel.title.isEmpty ? L10n.text("無題の作品") : novel.title).font(.headline)
                             Text("\(novel.chapters.count)章").font(.caption).foregroundStyle(.secondary)
                         }.padding(.vertical, 5)
                     }
@@ -35,7 +35,7 @@ struct LibraryView: View {
                     }
                 }
             }
-            .navigationTitle("Shiori")
+            .navigationTitle("Small Writer")
             .overlay { if store.novels.isEmpty { ContentUnavailableView("物語を書きはじめる", systemImage: "book.closed", description: Text("＋から新しい作品を作成できます")) } }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { Button { showingSearch = true } label: { Label("作品横断検索", systemImage: "magnifyingglass") }.accessibilityIdentifier("librarySearch") }
@@ -96,7 +96,7 @@ struct LibrarySearchView: View {
             .navigationTitle("作品横断検索")
             .safeAreaInset(edge: .bottom) {
                 if !query.isEmpty && !searching {
-                    Text(hits.count == 200 ? "先頭200件を表示しています。検索語を絞ってください。" : "\(hits.count)件")
+                    Text(hits.count == 200 ? L10n.text("先頭200件を表示しています。検索語を絞ってください。") : L10n.format("%d件", hits.count))
                         .font(.caption).foregroundStyle(.secondary).padding(8)
                 }
             }

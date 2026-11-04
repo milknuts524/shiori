@@ -5,12 +5,21 @@ import CoreText
 let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 let font = CTFontCreateWithName("HiraginoSans-W6" as CFString, 760, nil)
 precondition(CTFontCopyPostScriptName(font) as String == "HiraginoSans-W6")
-var character: UniChar = 0x681E // 栞
-var glyph: CGGlyph = 0
-precondition(CTFontGetGlyphsForCharacters(font, &character, &glyph, 1))
-let path = CTFontCreatePathForGlyph(font, glyph, nil)!
+let characters: [UniChar] = Array("SW".utf16)
+var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+precondition(CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count))
+var advances = [CGSize](repeating: .zero, count: glyphs.count)
+CTFontGetAdvancesForGlyphs(font, .horizontal, glyphs, &advances, glyphs.count)
+let path = CGMutablePath()
+var x: CGFloat = 0
+for (index, glyph) in glyphs.enumerated() {
+    if let outline = CTFontCreatePathForGlyph(font, glyph, nil) {
+        path.addPath(outline, transform: CGAffineTransform(translationX: x, y: 0))
+    }
+    x += advances[index].width
+}
 let bounds = path.boundingBoxOfPath
-let scale = 650 / max(bounds.width, bounds.height)
+let scale = min(740 / bounds.width, 620 / bounds.height)
 func render(pixels: Int, url: URL) throws {
     let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
     let context = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: pixels * 4, space: colorSpace, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
@@ -25,7 +34,7 @@ func render(pixels: Int, url: URL) throws {
     let bitmap = NSBitmapImageRep(cgImage: context.makeImage()!)
     try bitmap.representation(using: .png, properties: [:])!.write(to: url)
 }
-try render(pixels: 1024, url: root.appendingPathComponent("Artwork/Shiori-Icon-1024.png"))
+try render(pixels: 1024, url: root.appendingPathComponent("Artwork/Small-Writer-Icon-1024.png"))
 let catalog = root.appendingPathComponent("Assets.xcassets/AppIcon.appiconset")
 var images: [[String: String]] = []
 try render(pixels: 1024, url: catalog.appendingPathComponent("Icon-iOS-1024.png"))
@@ -39,4 +48,4 @@ for points in [16,32,128,256,512] {
 }
 let info: [String: Any] = ["images":images, "info":["author":"xcode", "version":1]]
 try JSONSerialization.data(withJSONObject: info, options: [.prettyPrinted, .sortedKeys]).write(to: catalog.appendingPathComponent("Contents.json"))
-print("Generated HiraginoSans-W6 栞 icon, opaque white sRGB, 1024px and macOS sizes")
+print("Generated HiraginoSans-W6 SW icon, opaque white sRGB, 1024px and macOS sizes")
