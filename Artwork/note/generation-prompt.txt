@@ -1,0 +1,6 @@
+Generated with the built-in image_gen tool.
+
+Use case: ads-marketing.
+Create a polished wide landscape editorial illustration/header for a Japanese note article introducing Small Writer, a quiet minimalist novel-writing app for iPhone and Mac.
+Composition: approximately 1.91:1 wide banner, preferably 1920 x 1006 pixels. Spacious, elegant, all important content within the central 80% safe area. White paper background, black ink and subtle warm gray only, matching a white-and-black SW app identity. On the left-middle, exact text "Small Writer" in large crisp refined sans-serif, easy to read at thumbnail scale; no other text. On the right-middle, an open notebook and a simple black pen, with delicate ink lines rising from the pages and becoming the suggestion of a small imagined town, trees, an open book and a few stars—an understated visual metaphor for writing stories. Flat editorial ink drawing with a little pencil-like texture, fine precise lines, restrained detail, airy negative space. Calm, literary, welcoming, premium but unpretentious. Balanced visual weight, no border.
+Avoid: fake app screenshots or device screens, Apple logos, watermarks, extra copy, gibberish text, stock-photo look, clutter, bright colors, heavy shadows. This is an illustrated article cover, not an application icon. Opaque white background.

@@ -1,0 +1,74 @@
+[
+  {
+    "file": "ja-JP/iPhone-6.9/01-writing.png",
+    "width": 1320,
+    "height": 2868,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.9/02-plot.png",
+    "width": 1320,
+    "height": 2868,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.9/03-bookmarks.png",
+    "width": 1320,
+    "height": 2868,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.9/04-search.png",
+    "width": 1320,
+    "height": 2868,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.3/01-writing.png",
+    "width": 1206,
+    "height": 2622,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.3/02-plot.png",
+    "width": 1206,
+    "height": 2622,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.3/03-bookmarks.png",
+    "width": 1206,
+    "height": 2622,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPhone-6.3/04-search.png",
+    "width": 1206,
+    "height": 2622,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPad-13/01-writing.png",
+    "width": 2064,
+    "height": 2752,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPad-13/02-plot.png",
+    "width": 2064,
+    "height": 2752,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPad-13/03-bookmarks.png",
+    "width": 2064,
+    "height": 2752,
+    "alpha": false
+  },
+  {
+    "file": "ja-JP/iPad-13/04-search.png",
+    "width": 2064,
+    "height": 2752,
+    "alpha": false
+  }
+]

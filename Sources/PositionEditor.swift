@@ -40,14 +40,19 @@ enum ReadingPosition {
 
 #if os(iOS)
 import UIKit
+
 struct PositionEditor: UIViewRepresentable {
+    @Environment(\.isEnabled) private var isEnabled
     @Binding var text: String
     let chapterID: UUID
     let jump: EditorJump
     var fontSize: Double = 16
+    var darkBackground = false
     var tracksPosition = true
     var accessibilityID = "chapterEditor"
     var accessibilityName = "章の本文"
+    var compositionChanged: (Bool) -> Void = { _ in }
+    var editorFocusChanged: (UUID, Bool) -> Void = { _, _ in }
     let positionChanged: (Int) -> Void
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> UITextView {
@@ -76,8 +81,14 @@ struct PositionEditor: UIViewRepresentable {
         view.text = text
         return view
     }
+    static func dismantleUIView(_ view: UITextView, coordinator: Coordinator) {
+        coordinator.parent.editorFocusChanged(coordinator.editorID, false)
+        coordinator.token = nil
+    }
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
+        if view.isEditable != isEnabled { view.isEditable = isEnabled }
+        if view.isUserInteractionEnabled != isEnabled { view.isUserInteractionEnabled = isEnabled }
         context.coordinator.refreshShortcutButtons()
         if view.font?.pointSize != CGFloat(fontSize) { view.font = .systemFont(ofSize: CGFloat(fontSize)) }
         // Never replace marked text while the Japanese IME is composing.
@@ -85,7 +96,13 @@ struct PositionEditor: UIViewRepresentable {
         if context.coordinator.token != jump.token {
             context.coordinator.token = jump.token
             context.coordinator.restoring = true
+            let originalText = view.text
+            let originalSelection = view.selectedRange
             DispatchQueue.main.async {
+                guard context.coordinator.token == jump.token else { return }
+                defer { context.coordinator.restoring = false }
+                guard view.markedTextRange == nil, view.text == originalText,
+                      view.selectedRange == originalSelection else { return }
                 let offset = min(max(0, jump.offset), (view.text as NSString).length)
                 view.layoutIfNeeded()
                 view.selectedRange = NSRange(location: offset, length: min(jump.length, (view.text as NSString).length - offset))
@@ -96,12 +113,12 @@ struct PositionEditor: UIViewRepresentable {
                     let maximum = max(-view.adjustedContentInset.top, view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom)
                     view.setContentOffset(CGPoint(x: 0, y: min(maximum, max(-view.adjustedContentInset.top, y))), animated: false)
                 }
-                context.coordinator.restoring = false
             }
         }
     }
     final class Coordinator: NSObject, UITextViewDelegate {
         var parent: PositionEditor
+        let editorID = UUID()
         var token: UUID?
         var restoring = false
         weak var textView: UITextView?
@@ -203,8 +220,14 @@ struct PositionEditor: UIViewRepresentable {
         }
         init(_ parent: PositionEditor) { self.parent = parent }
         func textViewDidChange(_ view: UITextView) {
+            parent.compositionChanged(view.markedTextRange != nil)
             guard view.markedTextRange == nil else { return }
             parent.text = view.text
+        }
+        func textViewDidBeginEditing(_ view: UITextView) { parent.editorFocusChanged(editorID, true) }
+        func textViewDidEndEditing(_ view: UITextView) {
+            parent.editorFocusChanged(editorID, false)
+            parent.compositionChanged(false)
         }
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             guard !restoring, let view = scrollView as? UITextView,
@@ -224,19 +247,25 @@ struct PositionEditor: UIViewRepresentable {
 #else
 import AppKit
 struct PositionEditor: NSViewRepresentable {
+    @Environment(\.isEnabled) private var isEnabled
     @Binding var text: String
     let chapterID: UUID
     let jump: EditorJump
     var fontSize: Double = 16
+    var darkBackground = false
     var tracksPosition = true
     var accessibilityID = "chapterEditor"
     var accessibilityName = "章の本文"
+    var compositionChanged: (Bool) -> Void = { _ in }
+    var editorFocusChanged: (UUID, Bool) -> Void = { _, _ in }
     let positionChanged: (Int) -> Void
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
         let view = scroll.documentView as! NSTextView
         view.isRichText = false
+        view.setAccessibilityIdentifier(accessibilityID)
+        view.setAccessibilityLabel(L10n.text(accessibilityName))
         view.font = .systemFont(ofSize: CGFloat(fontSize))
         view.textContainerInset = NSSize(width: 16, height: 12)
         view.string = text
@@ -250,15 +279,34 @@ struct PositionEditor: NSViewRepresentable {
         }
         return scroll
     }
+    static func dismantleNSView(_ scroll: NSScrollView, coordinator: Coordinator) {
+        coordinator.parent.editorFocusChanged(coordinator.editorID, false)
+        coordinator.token = nil
+    }
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         context.coordinator.parent = self
         let view = scroll.documentView as! NSTextView
+        if view.isEditable != isEnabled { view.isEditable = isEnabled }
+        let background: NSColor = darkBackground ? .black : .textBackgroundColor
+        let foreground: NSColor = darkBackground ? .white : .textColor
+        if view.backgroundColor != background { view.backgroundColor = background }
+        if view.textColor != foreground { view.textColor = foreground }
+        if view.insertionPointColor != foreground { view.insertionPointColor = foreground }
+        if scroll.backgroundColor != background { scroll.backgroundColor = background }
+        view.drawsBackground = true
+        scroll.drawsBackground = true
         if view.font?.pointSize != CGFloat(fontSize) { view.font = .systemFont(ofSize: CGFloat(fontSize)) }
         if !view.hasMarkedText() && view.string != text { view.string = text }
         if context.coordinator.token != jump.token {
             context.coordinator.token = jump.token
             context.coordinator.restoring = true
+            let originalText = view.string
+            let originalSelection = view.selectedRange()
             DispatchQueue.main.async {
+                guard context.coordinator.token == jump.token else { return }
+                defer { context.coordinator.restoring = false }
+                guard !view.hasMarkedText(), view.string == originalText,
+                      view.selectedRange() == originalSelection else { return }
                 let offset = min(max(0, jump.offset), (view.string as NSString).length)
                 let range = NSRange(location: offset, length: min(jump.length, (view.string as NSString).length - offset))
                 view.setSelectedRange(range)
@@ -269,20 +317,27 @@ struct PositionEditor: NSViewRepresentable {
                     let rect = layout.boundingRect(forGlyphRange: glyphs, in: container)
                     view.scroll(NSPoint(x: 0, y: max(0, rect.minY + view.textContainerOrigin.y - 12)))
                 }
-                context.coordinator.restoring = false
             }
         }
     }
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: PositionEditor
+        let editorID = UUID()
         var token: UUID?
         var restoring = false
         var observer: NSObjectProtocol?
         init(_ parent: PositionEditor) { self.parent = parent }
         deinit { if let observer { NotificationCenter.default.removeObserver(observer) } }
         func textDidChange(_ notification: Notification) {
-            guard let view = notification.object as? NSTextView, !view.hasMarkedText() else { return }
+            guard let view = notification.object as? NSTextView else { return }
+            parent.compositionChanged(view.hasMarkedText())
+            guard !view.hasMarkedText() else { return }
             parent.text = view.string
+        }
+        func textDidBeginEditing(_ notification: Notification) { parent.editorFocusChanged(editorID, true) }
+        func textDidEndEditing(_ notification: Notification) {
+            parent.editorFocusChanged(editorID, false)
+            parent.compositionChanged(false)
         }
         func textViewDidChangeSelection(_ notification: Notification) {
             guard !restoring, let view = notification.object as? NSTextView else { return }

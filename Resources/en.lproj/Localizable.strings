@@ -77,3 +77,109 @@
 "このボタンで入力する文字を1〜100文字で登録できます。設定はすべての作品で共通です。" = "Enter 1–100 characters for this button. This shortcut is shared across all works on this device.";
 "文字・定型文" = "Characters or Short Phrase";
 "小説を書くためのローカルファーストアプリです。" = "A local-first app for writing stories.";
+"作品を削除" = "Delete Work";
+"作品を削除しますか？" = "Delete Work?";
+"「%@」の章・本文・資料・しおりを削除します。この操作は取り消せません。" = "The chapters, text, notes, and bookmarks in “%@” will be deleted. This cannot be undone.";
+"作品を削除できませんでした。作品は一覧に保持しています。もう一度お試しください。" = "Could not delete the work. It remains in your library. Please try again.";
+"本文のみ" = "Manuscript Only";
+"資料のみ" = "Notes Only";
+"すべて" = "Everything";
+"バックアップ" = "Backup";
+"全作品のバックアップを保存" = "Save Backup of All Works";
+"バックアップから復元" = "Restore from Backup";
+"バックアップを復元中…" = "Restoring Backup…";
+"%d作品を復元しました。既存の作品は変更していません。" = "Restored %d works. Existing works are unchanged.";
+"%@（復元）" = "%@ (Restored)";
+"Small Writerの有効なバックアップではありません。" = "This is not a valid Small Writer backup.";
+"このバックアップの形式には対応していません。アプリを更新してください。" = "This backup version is not supported. Please update the app.";
+"保存データを開けないため復元できません。" = "Cannot restore because local storage is unavailable.";
+
+"置換" = "Replace";
+
+"現在の章" = "Current chapter";
+
+"現在の作品" = "Current work";
+
+"全作品" = "All works";
+
+"置換後の文字（空欄で削除）" = "Replacement text (empty to delete)";
+
+"対象" = "Scope";
+
+"資料も含める" = "Include notes";
+
+"本文が対象です。作品名・章名は変更しません。大文字と小文字は区別しません。" = "Replaces body text, excluding work and chapter titles. Matching is case-insensitive.";
+
+"すべて置換" = "Replace All";
+
+"直前の置換を取り消す" = "Undo Last Replacement";
+
+"この箇所を置換" = "Replace This Match";
+
+"置換を確認" = "Confirm Replacement";
+
+"置換する" = "Replace";
+
+"%d作品・%d箇所を置換して保存します。" = "Replace and save %d works, %d matches.";
+
+"内容が変わりました。検索し直してください。" = "Content has changed. Please search again.";
+
+"操作" = "Mode";
+
+"検索" = "Search";
+
+"資料" = "Notes";
+
+"資料パネル" = "Notes Panel";
+
+"黒い背景で執筆" = "Write on Black Background";
+
+"iCloud同期" = "iCloud Sync";
+
+"iCloud同期はオフ" = "iCloud Sync is Off";
+
+"iCloud同期を有効にする" = "Enable iCloud Sync";
+
+"今すぐ同期" = "Sync Now";
+
+"iCloudと同期中…" = "Syncing with iCloud…";
+
+"iCloud同期済み" = "Synced with iCloud";
+
+"iCloud同期待ち" = "Waiting to Sync with iCloud";
+
+"iCloud未同期 · 端末の原稿は保持" = "Not Synced · Local Manuscripts Are Safe";
+
+"%@（競合コピー）" = "%@ (Conflict Copy)";
+
+"iCloudの署名・コンテナ設定が必要です。Xcodeの設定を確認してください。" = "iCloud signing and container configuration are required. Check the Xcode settings.";
+
+"iCloudにサインインし、iCloud Driveを有効にしてください。" = "Sign in to iCloud and enable iCloud Drive.";
+
+"同期を開始したiCloudアカウントと異なります。元のアカウントへ戻してください。原稿は送信していません。" = "This is a different iCloud account from the one originally linked. Return to the original account. Your manuscripts have not been sent to this account.";
+
+"iCloudの同期領域が見つかりません。原稿を保護するため同期を停止しました。" = "The iCloud sync zone is missing. Sync has stopped to protect your manuscripts.";
+
+"同期データを確認できません。アプリの更新とiCloudの状態を確認してください。" = "The sync data could not be validated. Check for app updates and check iCloud.";
+
+"保存処理の完了後に同期を再試行します。" = "Sync will retry after saving finishes.";
+
+"入力・保存の完了後に同期を再試行します。" = "Sync will retry after text composition and saving finish.";
+
+"有効にすると、この端末の作品・本文・資料・しおりを、ご自身のiCloudへ送信し、同じiCloudアカウントの端末間で同期します。読書位置と表示設定は端末ごとです。" = "When enabled, works, text, notes, and bookmarks are sent to your own iCloud and synced between devices using the same iCloud account. Reading positions and display preferences stay on each device.";
+
+"オフラインでも端末に保存します。同期はアプリを開いている間に行います。同時編集や削除との競合では、本文を競合コピーとして残します。同期はバックアップの代わりにはなりません。" = "Your work is saved locally even offline. Sync runs while the app is open. Conflicting edits or deletions preserve text in a conflict copy. Sync does not replace backups.";
+
+"iCloudアカウントが変わったため同期をオフにしました。アカウントを確認してから有効にしてください。" = "Sync was turned off because the iCloud account changed. Check your account before enabling it again.";
+
+"第%@章" = "Chapter %@";
+
+"章を上へ移動" = "Move Chapter Up";
+"章を下へ移動" = "Move Chapter Down";
+
+"展開中" = "Expanded";
+"折りたたみ中" = "Collapsed";
+
+"上の資料" = "Upper Reference";
+
+"下の資料" = "Lower Reference";

@@ -29,6 +29,9 @@ struct InfoView: View {
             }
             .navigationTitle("Info・使い方")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() } } }
-        }.frame(minWidth: 300, minHeight: 400)
+        }
+        #if os(macOS)
+        .frame(minWidth: 300, minHeight: 400)
+        #endif
     }
 }

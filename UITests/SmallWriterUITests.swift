@@ -1,6 +1,309 @@
 import XCTest
 
 final class SmallWriterUITests: XCTestCase {
+    @MainActor private func selectSection(_ name: String, app: XCUIApplication) {
+        if app.textViews["referenceEditor-top"].exists {
+            app.buttons["toggleDualReference"].tap()
+        }
+        if app.buttons["sectionMenu"].exists { app.buttons["sectionMenu"].tap() }
+        app.buttons["tab-" + name].tap()
+    }
+
+    @MainActor func testAdaptiveEditorSheets() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        let editor = app.textViews["chapterEditor"]
+        if !editor.waitForExistence(timeout: 5) { app.buttons["新しい作品"].tap() }
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        app.buttons["chapterManager"].tap()
+        XCTAssertTrue(app.buttons["閉じる"].waitForExistence(timeout: 5))
+        app.buttons["閉じる"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["ここにしおりを挟む"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["しおり一覧"].tap()
+        XCTAssertTrue(app.buttons["bookmarkRow"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["閉じる"].tap()
+        app.buttons["infoButton"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Small Writer — 使い方"].waitForExistence(timeout: 5))
+        app.buttons["閉じる"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["workCloudSync"].tap()
+        XCTAssertTrue(app.switches["enableCloudSync"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["enableCloudSync"].value as? String, "0")
+        app.buttons["閉じる"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["作品横断検索"].firstMatch.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        app.buttons["閉じる"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+    }
+
+    /// Opt-in integration test. Use Device Hub Open/Closed when phase markers appear.
+    @MainActor func testDuoFoldingKeepsLiveDraft() throws {
+        guard ProcessInfo.processInfo.environment["SW_DUO_FOLD_TEST"] == "1" else { throw XCTSkip("Requires Device Hub posture control") }
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        if !app.buttons["新しい作品"].exists {
+            if app.buttons["BackButton"].exists { app.buttons["BackButton"].tap() }
+            else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        }
+        app.buttons["新しい作品"].tap()
+        let editor = app.textViews["chapterEditor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        let draft = "DuoFoldDraft " + UUID().uuidString
+        editor.tap(); editor.typeText(draft)
+        let closedWidth = app.frame.width
+        print("DUO_WAIT_OPEN width=\(closedWidth)")
+        let opened = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.frame.width > closedWidth + 100 }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [opened], timeout: 90), .completed)
+        XCTAssertEqual(editor.value as? String, draft)
+        editor.typeText(" after-open")
+        let upper = app.textViews["referenceEditor-top"]
+        let lower = app.textViews["referenceEditor-bottom"]
+        XCTAssertTrue(upper.waitForExistence(timeout: 5))
+        XCTAssertTrue(lower.exists)
+        if !app.buttons["referencePicker-top"].label.contains("プロット") {
+            app.buttons["referencePicker-top"].tap(); app.buttons["プロット"].tap()
+        }
+        if !app.buttons["referencePicker-bottom"].label.contains("メモ") {
+            app.buttons["referencePicker-bottom"].tap(); app.buttons["メモ"].tap()
+        }
+        upper.tap(); upper.typeText("DuoPlot reference")
+        lower.tap(); lower.typeText("DuoMemo reference")
+        app.buttons["referencePicker-top"].tap()
+        app.buttons["アイデア"].tap()
+        let idea = "DuoIdea reference " + draft
+        upper.tap(); upper.typeText(idea)
+        XCTAssertEqual(lower.value as? String, "DuoMemo reference")
+        app.buttons["referencePicker-top"].tap()
+        app.buttons["プロット"].tap()
+        XCTAssertEqual(upper.value as? String, "DuoPlot reference")
+        if app.buttons["完了"].exists { app.buttons["完了"].tap() }
+        app.buttons["novelMenu"].tap(); app.buttons["作品横断検索"].firstMatch.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap(); search.typeText(idea)
+        let result = app.buttons["searchResult"].firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 5)); result.tap()
+        XCTAssertTrue(upper.waitForExistence(timeout: 5))
+        XCTAssertEqual(upper.value as? String, idea)
+        XCTAssertEqual(lower.value as? String, "DuoMemo reference")
+        editor.tap()
+        let caretMarker = "CARET_MARKER"
+        editor.typeText(caretMarker)
+        let beforeFold = editor.value as? String ?? ""
+        XCTAssertEqual(beforeFold.replacingOccurrences(of: caretMarker, with: ""), draft + " after-open")
+        let expected = beforeFold.replacingOccurrences(of: caretMarker, with: caretMarker + " after-close")
+        let openShot = XCTAttachment(screenshot: app.screenshot()); openShot.name = "Duo open keyboard"; openShot.lifetime = .keepAlways; add(openShot)
+        print("DUO_WAIT_CLOSED")
+        let folded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.frame.width < closedWidth + 20 }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [folded], timeout: 90), .completed)
+        XCTAssertEqual(editor.value as? String, beforeFold)
+        XCTAssertFalse(app.textViews["referenceEditor-top"].exists)
+        XCTAssertFalse(app.textViews["referenceEditor-bottom"].exists)
+        editor.typeText(" after-close")
+        let closeShot = XCTAttachment(screenshot: app.screenshot()); closeShot.name = "Duo closed keyboard"; closeShot.lifetime = .keepAlways; add(closeShot)
+        app.buttons["完了"].tap()
+        app.terminate(); app.launch()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, expected)
+    }
+
+    /// Run on Duo/iPhone and repeat the Duo fold/unfold cases manually in Device Hub.
+    @MainActor func testRotationKeepsDraftAndChapter() throws {
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        if !app.buttons["新しい作品"].exists {
+            if app.buttons["BackButton"].exists { app.buttons["BackButton"].tap() }
+            else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        }
+        if !app.buttons["新しい作品"].exists, app.buttons["TopOverflowBarButtonItem"].exists {
+            app.buttons["TopOverflowBarButtonItem"].tap()
+        }
+        app.buttons["新しい作品"].tap()
+        if app.buttons["サイドバーを非表示"].exists { app.buttons["サイドバーを非表示"].firstMatch.tap() }
+        let editor = app.textViews["chapterEditor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        let draft = "ResizeDraft " + UUID().uuidString
+        editor.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) { editor.tap() }
+        editor.typeText(draft)
+        device.orientation = .landscapeLeft
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, draft)
+        device.orientation = .portrait
+        XCTAssertEqual(editor.value as? String, draft)
+        app.buttons["完了"].tap()
+        selectSection("プロット", app: app)
+        let notes = app.textViews["notesEditor"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        notes.tap(); notes.typeText("ResizeNote")
+        device.orientation = .landscapeRight
+        XCTAssertEqual(notes.value as? String, "ResizeNote")
+        device.orientation = .portrait
+        app.buttons["完了"].tap()
+        selectSection("執筆", app: app)
+        XCTAssertEqual(editor.value as? String, draft)
+        app.terminate(); app.launch()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, draft)
+    }
+
+    @MainActor func testCloudSyncSettingsWithoutUploading() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        if !app.buttons["cloudSync"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        let cloud = app.buttons["cloudSync"]
+        XCTAssertTrue(cloud.waitForExistence(timeout: 5))
+        cloud.tap()
+        XCTAssertTrue(app.switches["enableCloudSync"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.switches["enableCloudSync"].value as? String, "0")
+        XCTAssertFalse(app.buttons["syncNow"].isEnabled)
+        XCTAssertTrue(app.staticTexts["iCloud同期はオフ"].exists)
+        app.buttons["閉じる"].tap()
+    }
+
+    @MainActor func testReplacementAndUndo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["新しい作品"].tap()
+        let editor = app.textViews["chapterEditor"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.tap(); editor.typeText("ReplaceToken CAT ReplaceToken")
+        app.buttons["完了"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["作品横断検索"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap(); search.typeText("ReplaceToken")
+        app.buttons["置換"].tap()
+        let replacement = app.textFields["replacementText"]
+        XCTAssertTrue(replacement.waitForExistence(timeout: 5))
+        replacement.tap(); replacement.typeText("NEW")
+        let one = app.buttons["replaceOne"].firstMatch
+        XCTAssertTrue(one.waitForExistence(timeout: 5))
+        one.tap()
+        XCTAssertTrue(app.alerts["置換を確認"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts.staticTexts["1作品・1箇所を置換して保存します。"].exists)
+        app.alerts.buttons["置換する"].tap()
+        app.buttons["直前の置換を取り消す"].tap()
+        app.buttons["replaceAll"].tap()
+        XCTAssertTrue(app.alerts["置換を確認"].waitForExistence(timeout: 5))
+        app.alerts.buttons["置換する"].tap()
+        let undo = app.buttons["直前の置換を取り消す"]
+        let enabled = NSPredicate(format: "enabled == true")
+        expectation(for: enabled, evaluatedWith: undo)
+        waitForExpectations(timeout: 5)
+        undo.tap()
+        app.buttons["閉じる"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, "ReplaceToken CAT ReplaceToken")
+        app.terminate(); app.launch()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(editor.value as? String, "ReplaceToken CAT ReplaceToken")
+    }
+
+    @MainActor func testWorkSwipeDeletionAndCompactSections() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["新しい作品"].tap()
+        let title = app.textFields["novelTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let name = "Deletion Check " + UUID().uuidString.prefix(8)
+        title.tap(); title.typeText(name + "\n")
+        XCTAssertTrue(app.buttons["sectionMenu"].exists)
+        selectSection("プロット", app: app)
+        let notes = app.textViews["notesEditor"]
+        XCTAssertTrue(notes.waitForExistence(timeout: 5))
+        notes.tap(); notes.typeText("Keep until confirmed")
+        app.buttons["完了"].tap()
+        selectSection("執筆", app: app)
+        app.buttons["保存"].tap()
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Compact editor sections"; shot.lifetime = .keepAlways; add(shot)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let row = app.cells.containing(.staticText, identifier: name).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        app.buttons["削除"].tap()
+        XCTAssertTrue(app.alerts["作品を削除しますか？"].waitForExistence(timeout: 5))
+        app.alerts.buttons["キャンセル"].tap()
+        XCTAssertTrue(row.exists)
+        row.swipeLeft()
+        app.buttons["削除"].tap()
+        app.alerts.buttons["削除"].tap()
+        let removed = NSPredicate(format: "exists == false")
+        expectation(for: removed, evaluatedWith: row)
+        waitForExpectations(timeout: 5)
+        app.terminate(); app.launch()
+        XCTAssertFalse(app.staticTexts[name].exists)
+    }
+
+    @MainActor func testExportScopesAndBackupRestore() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        if !app.buttons["新しい作品"].exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        app.buttons["新しい作品"].tap()
+        let title = app.textFields["novelTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let name = "Backup Check " + UUID().uuidString.prefix(8)
+        title.tap(); title.typeText(name + "\n")
+        let editor = app.textViews["chapterEditor"]
+        editor.tap(); editor.typeText("Manuscript backup text.")
+        app.buttons["完了"].tap()
+        selectSection("プロット", app: app)
+        let notes = app.textViews["notesEditor"]
+        notes.tap(); notes.typeText("Plot backup text.")
+        app.buttons["完了"].tap()
+        selectSection("執筆", app: app)
+        app.buttons["novelMenu"].tap(); app.buttons["ここにしおりを挟む"].tap()
+        app.buttons["novelMenu"].tap(); app.buttons["TXT書き出し"].tap()
+        XCTAssertTrue(app.buttons["export-本文のみ"].exists)
+        XCTAssertTrue(app.buttons["export-資料のみ"].exists)
+        XCTAssertTrue(app.buttons["export-すべて"].exists)
+        app.buttons["export-すべて"].tap()
+        XCTAssertTrue(app.buttons["移動"].waitForExistence(timeout: 10))
+        app.buttons["移動"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["backupMenu"].tap()
+        app.buttons["backupExport"].tap()
+        XCTAssertTrue(app.buttons["移動"].waitForExistence(timeout: 10))
+        app.buttons["移動"].tap()
+        if app.buttons["置き換える"].waitForExistence(timeout: 2) { app.buttons["置き換える"].tap() }
+        XCTAssertTrue(app.buttons["backupMenu"].waitForExistence(timeout: 10))
+        app.buttons["backupMenu"].tap(); app.buttons["backupImport"].tap()
+        let backup = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Small Writer Backup")).firstMatch
+        XCTAssertTrue(backup.waitForExistence(timeout: 10))
+        backup.tap()
+        XCTAssertTrue(app.alerts["バックアップ"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["Small Writerの有効なバックアップではありません。"].exists)
+        app.alerts.buttons["閉じる"].tap()
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.value as? String, name + "（復元）")
+        XCTAssertEqual(editor.value as? String, "Manuscript backup text.")
+        selectSection("プロット", app: app)
+        XCTAssertEqual(notes.value as? String, "Plot backup text.")
+        selectSection("執筆", app: app)
+        app.buttons["novelMenu"].tap(); app.buttons["しおり一覧"].tap()
+        XCTAssertTrue(app.buttons["bookmarkRow"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["閉じる"].tap()
+        app.terminate(); app.launch()
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.value as? String, name + "（復元）")
+        XCTAssertEqual(editor.value as? String, "Manuscript backup text.")
+    }
+
     @MainActor func testEnglishInterfaceAndLanguagePreservation() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -20,9 +323,11 @@ final class SmallWriterUITests: XCTestCase {
         XCTAssertTrue(app.alerts["Edit Shortcut"].waitForExistence(timeout: 5))
         app.alerts.buttons["Cancel"].tap()
         app.buttons["Done"].tap()
+        app.buttons["sectionMenu"].tap()
         XCTAssertEqual(app.buttons["tab-プロット"].label, "Plot")
         XCTAssertEqual(app.buttons["tab-アイデア"].label, "Ideas")
         XCTAssertEqual(app.buttons["tab-メモ"].label, "Notes")
+        app.buttons["tab-執筆"].tap()
         app.buttons["Save"].tap()
         XCTAssertTrue(app.staticTexts["Saved · On This Device"].waitForExistence(timeout: 5))
         let screenshot = XCTAttachment(screenshot: app.screenshot())
@@ -36,7 +341,9 @@ final class SmallWriterUITests: XCTestCase {
         XCTAssertTrue(editor.waitForExistence(timeout: 10))
         XCTAssertEqual(title.value as? String, "Language Preservation Check")
         XCTAssertEqual(editor.value as? String, "A story stays unchanged.")
+        app.buttons["sectionMenu"].tap()
         XCTAssertEqual(app.buttons["tab-プロット"].label, "プロット")
+        app.buttons["tab-執筆"].tap()
     }
 
     @MainActor func testCustomInputShortcutRegistration() throws {
@@ -88,7 +395,7 @@ final class SmallWriterUITests: XCTestCase {
         configured.lifetime = .keepAlways
         add(configured)
         app.buttons["完了"].tap()
-        app.buttons["tab-メモ"].tap()
+        selectSection("メモ", app: app)
         let notes = app.textViews["notesEditor"]
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
         notes.tap(); shortcut.tap()
@@ -101,7 +408,7 @@ final class SmallWriterUITests: XCTestCase {
         app.buttons["inputShortcut-2"].tap()
         XCTAssertEqual(notes.value as? String, "XYZ」…")
         app.buttons["完了"].tap()
-        app.buttons["tab-執筆"].tap()
+        selectSection("執筆", app: app)
         editor.tap()
         XCTAssertEqual(shortcut.label, "「")
         app.buttons["完了"].tap()
@@ -133,12 +440,12 @@ final class SmallWriterUITests: XCTestCase {
         let query = "Needle" + suffix
         body.typeText(" " + query + " body.")
         app.buttons["完了"].tap()
-        app.buttons["tab-メモ"].tap()
+        selectSection("メモ", app: app)
         let notes = app.textViews["notesEditor"]
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
         notes.tap(); notes.typeText("Memo " + query + ".")
         app.buttons["完了"].tap()
-        app.buttons["tab-執筆"].tap()
+        selectSection("執筆", app: app)
         app.buttons["保存"].tap()
         XCTAssertTrue(app.staticTexts["保存済み · この端末"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -170,7 +477,7 @@ final class SmallWriterUITests: XCTestCase {
         result.tap()
         // A keyboard focus tap would collapse the selection, so only inspect the jump here.
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
-        app.buttons["tab-執筆"].tap()
+        selectSection("執筆", app: app)
         XCTAssertEqual(body.value as? String, "a「」…bZ " + query + " body.")
         let tabs = XCTAttachment(screenshot: app.screenshot())
         tabs.name = "Four writing tabs"
@@ -186,8 +493,9 @@ final class SmallWriterUITests: XCTestCase {
         app.buttons["新しい作品"].tap()
         let title = app.textFields["novelTitle"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["tab-執筆"].exists)
-        XCTAssertLessThan(app.buttons["tab-執筆"].frame.midX, app.frame.width / 2)
+        let sectionControl = app.buttons["sectionMenu"].exists ? app.buttons["sectionMenu"] : app.buttons["tab-執筆"]
+        XCTAssertTrue(sectionControl.exists)
+        XCTAssertLessThan(sectionControl.frame.midX, app.frame.width / 2)
         title.tap()
         XCTAssertTrue((title.value as? String ?? "").isEmpty || title.value as? String == "作品名")
         let name = "Layout Check " + String(UUID().uuidString.prefix(6))
@@ -222,16 +530,16 @@ final class SmallWriterUITests: XCTestCase {
         XCTAssertEqual(app.textViews["chapterEditor"].value as? String, "Keep this text.")
         app.buttons["novelMenu"].tap(); app.buttons["文字を大きく"].tap()
         app.buttons["novelMenu"].tap(); app.buttons["文字を小さく"].tap()
-        app.buttons["tab-プロット"].tap()
+        selectSection("プロット", app: app)
         let notes = app.textViews["notesEditor"]
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
         notes.tap(); notes.typeText("Plot saved.")
-        app.buttons["tab-アイデア"].tap()
+        selectSection("アイデア", app: app)
         notes.tap(); notes.typeText("Idea saved.")
-        app.buttons["tab-メモ"].tap()
+        selectSection("メモ", app: app)
         notes.tap(); notes.typeText("Memo saved.")
         app.buttons["完了"].tap()
-        app.buttons["tab-執筆"].tap()
+        selectSection("執筆", app: app)
         app.buttons["保存"].tap()
         XCTAssertTrue(app.staticTexts["保存済み · この端末"].waitForExistence(timeout: 5))
         app.terminate(); app.launch()
@@ -239,18 +547,18 @@ final class SmallWriterUITests: XCTestCase {
         XCTAssertEqual(app.textFields["novelTitle"].value as? String, name)
         XCTAssertEqual(app.textFields["chapterTitle"].value as? String, "First")
         XCTAssertEqual(app.textViews["chapterEditor"].value as? String, "Keep this text.")
-        app.buttons["tab-プロット"].tap()
+        selectSection("プロット", app: app)
         XCTAssertTrue(notes.waitForExistence(timeout: 5))
         XCTAssertEqual(notes.value as? String, "Plot saved.")
-        app.buttons["tab-アイデア"].tap()
+        selectSection("アイデア", app: app)
         XCTAssertEqual(notes.value as? String, "Idea saved.")
-        app.buttons["tab-メモ"].tap()
+        selectSection("メモ", app: app)
         XCTAssertEqual(notes.value as? String, "Memo saved.")
         let material = XCTAttachment(screenshot: app.screenshot())
         material.name = "Notes after relaunch"
         material.lifetime = .keepAlways
         add(material)
-        app.buttons["tab-執筆"].tap()
+        selectSection("執筆", app: app)
         app.buttons["infoButton"].firstMatch.tap()
         for _ in 0..<8 { app.scrollViews.firstMatch.swipeUp() }
         XCTAssertTrue(app.staticTexts["rightsNotice"].exists)
@@ -348,6 +656,7 @@ final class SmallWriterUITests: XCTestCase {
         app.buttons["閉じる"].tap()
         app.buttons["novelMenu"].tap()
         app.buttons["TXT書き出し"].tap()
+        app.buttons["export-本文のみ"].tap()
         let export = app.buttons["移動"].firstMatch
         XCTAssertTrue(export.waitForExistence(timeout: 10))
         let exportScreenshot = XCTAttachment(screenshot: app.screenshot())

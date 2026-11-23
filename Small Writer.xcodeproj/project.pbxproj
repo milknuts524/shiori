@@ -1,358 +1,387 @@
 // !$*UTF8*$!
 {
-"classes" = {
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
 
-};
-"objectVersion" = "56";
-"archiveVersion" = "1";
-"objects" = {
-"00000000000000000000012C" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "text.plist.strings";
-"name" = "ja";
-"path" = "Resources/ja.lproj/Localizable.strings";
-"sourceTree" = "<group>";
-};
-"00000000000000000000012D" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "text.plist.strings";
-"name" = "en";
-"path" = "Resources/en.lproj/Localizable.strings";
-"sourceTree" = "<group>";
-};
-"00000000000000000000012E" = {
-"isa" = "PBXVariantGroup";
-"children" = ("00000000000000000000012C","00000000000000000000012D");
-"name" = "Localizable.strings";
-"sourceTree" = "<group>";
-};
-"00000000000000000000012F" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "text";
-"path" = "README.en.md";
-"sourceTree" = "<group>";
-};
-"000000000000000000000130" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "00000000000000000000012E";
-};
-"000000000000000000000131" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "00000000000000000000012F";
-};
-"00000000000000000000000A" = {
-"isa" = "PBXResourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ("000000000000000000000079","00000000000000000000003D","000000000000000000000130","000000000000000000000131");
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"00000000000000000000002A" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"PRODUCT_NAME" = "Small Writer";
-"INFOPLIST_KEY_CFBundleDisplayName" = "Small Writer";
-"INFOPLIST_KEY_CFBundleName" = "Small Writer";
-"SDKROOT" = "auto";
-"DEVELOPMENT_TEAM" = "YDB85955WK";
-"SWIFT_VERSION" = "5.0";
-"TARGETED_DEVICE_FAMILY" = "1,2";
-"CLANG_ENABLE_MODULES" = "YES";
-"ENABLE_APP_SANDBOX" = "YES";
-"MACOSX_DEPLOYMENT_TARGET" = "14.0";
-"GENERATE_INFOPLIST_FILE" = "YES";
-"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
-"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator macosx";
-"CODE_SIGN_STYLE" = "Automatic";
-"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-"OTHER_LDFLAGS" = "-lsqlite3";
-"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
-"PRODUCT_BUNDLE_IDENTIFIER" = "com.shiori.writer";
-};
-"name" = "Debug";
-};
-"000000000000000000000014" = {
-"path" = "Library.swift";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"sourceTree" = "<group>";
-};
-"000000000000000000000003" = {
-"isa" = "PBXGroup";
-"sourceTree" = "<group>";
-"children" = ("000000000000000000000078","00000000000000000000003C","000000000000000000000006","000000000000000000000004","0000000000000000000000C8","00000000000000000000012E","00000000000000000000012F");
-};
-"00000000000000000000001E" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000014";
-};
-"000000000000000000000078" = {
-"path" = "README.md";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "net.daringfireball.markdown";
-"sourceTree" = "<group>";
-};
-"000000000000000000000008" = {
-"isa" = "XCConfigurationList";
-"defaultConfigurationIsVisible" = "0";
-"defaultConfigurationName" = "Release";
-"buildConfigurations" = ("00000000000000000000002A","00000000000000000000002B");
-};
-"000000000000000000000001" = {
-"buildConfigurationList" = "000000000000000000000002";
-"targets" = ("000000000000000000000005","0000000000000000000000D1");
-"developmentRegion" = "ja";
-"knownRegions" = ("ja","en","Base");
-"isa" = "PBXProject";
-"compatibilityVersion" = "Xcode 14.0";
-"productRefGroup" = "000000000000000000000004";
-"projectDirPath" = "";
-"attributes" = {
-"LastUpgradeCheck" = "2640";
-};
-"hasScannedForEncodings" = "0";
-"projectRoot" = "";
-"mainGroup" = "000000000000000000000003";
-};
-"000000000000000000000065" = {
-"path" = "NovelView.swift";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"sourceTree" = "<group>";
-};
-"000000000000000000000028" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-"MACOSX_DEPLOYMENT_TARGET" = "14.0";
-"CLANG_ENABLE_MODULES" = "YES";
-"SWIFT_VERSION" = "5.0";
-};
-"name" = "Debug";
-};
-"000000000000000000000006" = {
-"path" = "Sources";
-"isa" = "PBXGroup";
-"children" = ("000000000000000000000064","000000000000000000000065","000000000000000000000066","000000000000000000000014","000000000000000000000015","000000000000000000000016");
-"sourceTree" = "<group>";
-};
-"00000000000000000000006F" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000065";
-};
-"00000000000000000000003C" = {
-"path" = "Assets.xcassets";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "folder.assetcatalog";
-"sourceTree" = "<group>";
-};
-"00000000000000000000002B" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"PRODUCT_NAME" = "Small Writer";
-"INFOPLIST_KEY_CFBundleDisplayName" = "Small Writer";
-"INFOPLIST_KEY_CFBundleName" = "Small Writer";
-"SDKROOT" = "auto";
-"DEVELOPMENT_TEAM" = "YDB85955WK";
-"SWIFT_VERSION" = "5.0";
-"TARGETED_DEVICE_FAMILY" = "1,2";
-"CLANG_ENABLE_MODULES" = "YES";
-"ENABLE_APP_SANDBOX" = "YES";
-"MACOSX_DEPLOYMENT_TARGET" = "14.0";
-"GENERATE_INFOPLIST_FILE" = "YES";
-"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
-"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator macosx";
-"CODE_SIGN_STYLE" = "Automatic";
-"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-"OTHER_LDFLAGS" = "-lsqlite3";
-"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
-"PRODUCT_BUNDLE_IDENTIFIER" = "com.shiori.writer";
-};
-"name" = "Release";
-};
-"000000000000000000000015" = {
-"path" = "LibraryStore.swift";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"sourceTree" = "<group>";
-};
-"000000000000000000000004" = {
-"isa" = "PBXGroup";
-"name" = "Products";
-"children" = ("000000000000000000000007","0000000000000000000000C9");
-"sourceTree" = "<group>";
-};
-"00000000000000000000001F" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000015";
-};
-"000000000000000000000079" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000078";
-};
-"000000000000000000000009" = {
-"isa" = "PBXSourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ("00000000000000000000006E","00000000000000000000006F","000000000000000000000070","00000000000000000000001E","00000000000000000000001F","000000000000000000000020");
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"000000000000000000000002" = {
-"isa" = "XCConfigurationList";
-"defaultConfigurationIsVisible" = "0";
-"defaultConfigurationName" = "Release";
-"buildConfigurations" = ("000000000000000000000028","000000000000000000000029");
-};
-"000000000000000000000066" = {
-"path" = "InfoView.swift";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"sourceTree" = "<group>";
-};
-"000000000000000000000029" = {
-"isa" = "XCBuildConfiguration";
-"buildSettings" = {
-"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-"MACOSX_DEPLOYMENT_TARGET" = "14.0";
-"CLANG_ENABLE_MODULES" = "YES";
-"SWIFT_VERSION" = "5.0";
-};
-"name" = "Release";
-};
-"000000000000000000000007" = {
-"path" = "Small Writer.app";
-"isa" = "PBXFileReference";
-"explicitFileType" = "wrapper.application";
-"sourceTree" = "BUILT_PRODUCTS_DIR";
-};
-"000000000000000000000070" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000066";
-};
-"00000000000000000000003D" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "00000000000000000000003C";
-};
-"000000000000000000000064" = {
-"path" = "PositionEditor.swift";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"sourceTree" = "<group>";
-};
-"000000000000000000000016" = {
-"path" = "SmallWriterApp.swift";
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"sourceTree" = "<group>";
-};
-"00000000000000000000006E" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000064";
-};
-"000000000000000000000005" = {
-"buildConfigurationList" = "000000000000000000000008";
-"productReference" = "000000000000000000000007";
-"productType" = "com.apple.product-type.application";
-"productName" = "Small Writer";
-"isa" = "PBXNativeTarget";
-"buildPhases" = ("000000000000000000000009","00000000000000000000000A");
-"dependencies" = ();
-"name" = "Small Writer";
-"buildRules" = ();
-};
-"000000000000000000000020" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "000000000000000000000016";
-};
-"0000000000000000000000C8" = {
-"isa" = "PBXFileReference";
-"lastKnownFileType" = "sourcecode.swift";
-"path" = "UITests/SmallWriterUITests.swift";
-"sourceTree" = "<group>";
-};
-"0000000000000000000000C9" = {
-"isa" = "PBXFileReference";
-"explicitFileType" = "wrapper.cfbundle";
-"path" = "SmallWriterUITests.xctest";
-"sourceTree" = "BUILT_PRODUCTS_DIR";
-};
-"0000000000000000000000CA" = {
-"isa" = "PBXBuildFile";
-"fileRef" = "0000000000000000000000C8";
-};
-"0000000000000000000000CB" = {
-"isa" = "PBXSourcesBuildPhase";
-"buildActionMask" = "2147483647";
-"files" = ("0000000000000000000000CA");
-"runOnlyForDeploymentPostprocessing" = "0";
-};
-"0000000000000000000000CC" = {
-"isa" = "XCBuildConfiguration";
-"name" = "Debug";
-"buildSettings" = {
-"PRODUCT_BUNDLE_IDENTIFIER" = "com.shiori.writer.uitests";
-"PRODUCT_NAME" = "$(TARGET_NAME)";
-"GENERATE_INFOPLIST_FILE" = "YES";
-"CODE_SIGN_STYLE" = "Automatic";
-"DEVELOPMENT_TEAM" = "YDB85955WK";
-"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-"SDKROOT" = "iphoneos";
-"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
-"TARGETED_DEVICE_FAMILY" = "1,2";
-"SWIFT_VERSION" = "5.0";
-"TEST_TARGET_NAME" = "Small Writer";
-};
-};
-"0000000000000000000000CD" = {
-"isa" = "XCBuildConfiguration";
-"name" = "Release";
-"buildSettings" = {
-"PRODUCT_BUNDLE_IDENTIFIER" = "com.shiori.writer.uitests";
-"PRODUCT_NAME" = "$(TARGET_NAME)";
-"GENERATE_INFOPLIST_FILE" = "YES";
-"CODE_SIGN_STYLE" = "Automatic";
-"DEVELOPMENT_TEAM" = "YDB85955WK";
-"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-"SDKROOT" = "iphoneos";
-"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
-"TARGETED_DEVICE_FAMILY" = "1,2";
-"SWIFT_VERSION" = "5.0";
-"TEST_TARGET_NAME" = "Small Writer";
-};
-};
-"0000000000000000000000CE" = {
-"isa" = "XCConfigurationList";
-"buildConfigurations" = ("0000000000000000000000CC","0000000000000000000000CD");
-"defaultConfigurationIsVisible" = "0";
-"defaultConfigurationName" = "Release";
-};
-"0000000000000000000000CF" = {
-"isa" = "PBXContainerItemProxy";
-"containerPortal" = "000000000000000000000001";
-"proxyType" = "1";
-"remoteGlobalIDString" = "000000000000000000000005";
-"remoteInfo" = "Small Writer";
-};
-"0000000000000000000000D0" = {
-"isa" = "PBXTargetDependency";
-"target" = "000000000000000000000005";
-"targetProxy" = "0000000000000000000000CF";
-};
-"0000000000000000000000D1" = {
-"isa" = "PBXNativeTarget";
-"buildConfigurationList" = "0000000000000000000000CE";
-"buildPhases" = ("0000000000000000000000CB");
-"buildRules" = ();
-"dependencies" = ("0000000000000000000000D0");
-"name" = "SmallWriterUITests";
-"productName" = "SmallWriterUITests";
-"productReference" = "0000000000000000000000C9";
-"productType" = "com.apple.product-type.bundle.ui-testing";
-};
-};
-"rootObject" = "000000000000000000000001";
+/* Begin PBXBuildFile section */
+		00000000000000000000001E /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* Library.swift */; };
+		00000000000000000000001F /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000015 /* LibraryStore.swift */; };
+		000000000000000000000020 /* SmallWriterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016 /* SmallWriterApp.swift */; };
+		00000000000000000000003D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003C /* Assets.xcassets */; };
+		00000000000000000000006E /* PositionEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* PositionEditor.swift */; };
+		00000000000000000000006F /* NovelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* NovelView.swift */; };
+		000000000000000000000070 /* InfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* InfoView.swift */; };
+		000000000000000000000079 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000078 /* README.md */; };
+		0000000000000000000000CA /* UITests/SmallWriterUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000C8 /* UITests/SmallWriterUITests.swift */; };
+		000000000000000000000130 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012E /* Localizable.strings */; };
+		000000000000000000000131 /* README.en.md in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012F /* README.en.md */; };
+		000000000000000000000200 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000201 /* CloudSync.swift */; };
+		000000000000000000000300 = {isa = PBXBuildFile; fileRef = 000000000000000000000301; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0000000000000000000000CF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000005;
+			remoteInfo = "Small Writer";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000007 /* Small Writer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "Small Writer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000014 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		000000000000000000000015 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
+		000000000000000000000016 /* SmallWriterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmallWriterApp.swift; sourceTree = "<group>"; };
+		00000000000000000000003C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000064 /* PositionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionEditor.swift; sourceTree = "<group>"; };
+		000000000000000000000065 /* NovelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovelView.swift; sourceTree = "<group>"; };
+		000000000000000000000066 /* InfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoView.swift; sourceTree = "<group>"; };
+		000000000000000000000078 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		0000000000000000000000C8 /* UITests/SmallWriterUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITests/SmallWriterUITests.swift; sourceTree = "<group>"; };
+		0000000000000000000000C9 /* SmallWriterUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = SmallWriterUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000012C /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = Resources/ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		00000000000000000000012D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = Resources/en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		00000000000000000000012F /* README.en.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = README.en.md; sourceTree = "<group>"; };
+		000000000000000000000201 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
+		000000000000000000000202 /* SmallWriter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SmallWriter.entitlements; sourceTree = "<group>"; };
+		D6E6EA95309B1DC0009F1091 /* Small-Writer-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Small-Writer-Info.plist"; sourceTree = "<group>"; };
+		000000000000000000000301 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DualReferencePanel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		000000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000202 /* SmallWriter.entitlements */,
+				D6E6EA95309B1DC0009F1091 /* Small-Writer-Info.plist */,
+				000000000000000000000078 /* README.md */,
+				00000000000000000000003C /* Assets.xcassets */,
+				000000000000000000000006 /* Sources */,
+				000000000000000000000004 /* Products */,
+				0000000000000000000000C8 /* UITests/SmallWriterUITests.swift */,
+				00000000000000000000012E /* Localizable.strings */,
+				00000000000000000000012F /* README.en.md */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000007 /* Small Writer.app */,
+				0000000000000000000000C9 /* SmallWriterUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000006 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000301 /* DualReferencePanel.swift */,
+				000000000000000000000201 /* CloudSync.swift */,
+				000000000000000000000064 /* PositionEditor.swift */,
+				000000000000000000000065 /* NovelView.swift */,
+				000000000000000000000066 /* InfoView.swift */,
+				000000000000000000000014 /* Library.swift */,
+				000000000000000000000015 /* LibraryStore.swift */,
+				000000000000000000000016 /* SmallWriterApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000005 /* Small Writer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000008 /* Build configuration list for PBXNativeTarget "Small Writer" */;
+			buildPhases = (
+				000000000000000000000009 /* Sources */,
+				00000000000000000000000A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Small Writer";
+			productName = "Small Writer";
+			productReference = 000000000000000000000007 /* Small Writer.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000000000D1 /* SmallWriterUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000000000CE /* Build configuration list for PBXNativeTarget "SmallWriterUITests" */;
+			buildPhases = (
+				0000000000000000000000CB /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0000000000000000000000D0 /* PBXTargetDependency */,
+			);
+			name = SmallWriterUITests;
+			productName = SmallWriterUITests;
+			productReference = 0000000000000000000000C9 /* SmallWriterUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					000000000000000000000005 = {
+						SystemCapabilities = {
+							com.apple.iCloud = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000000000002 /* Build configuration list for PBXProject "Small Writer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000003;
+			productRefGroup = 000000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000005 /* Small Writer */,
+				0000000000000000000000D1 /* SmallWriterUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00000000000000000000000A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000079 /* README.md in Resources */,
+				00000000000000000000003D /* Assets.xcassets in Resources */,
+				000000000000000000000130 /* Localizable.strings in Resources */,
+				000000000000000000000131 /* README.en.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000006E /* PositionEditor.swift in Sources */,
+				00000000000000000000006F /* NovelView.swift in Sources */,
+				000000000000000000000070 /* InfoView.swift in Sources */,
+				000000000000000000000300 /* DualReferencePanel.swift in Sources */,
+				000000000000000000000200 /* CloudSync.swift in Sources */,
+				00000000000000000000001E /* Library.swift in Sources */,
+				00000000000000000000001F /* LibraryStore.swift in Sources */,
+				000000000000000000000020 /* SmallWriterApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000000000CB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000000CA /* UITests/SmallWriterUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0000000000000000000000D0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000005 /* Small Writer */;
+			targetProxy = 0000000000000000000000CF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		00000000000000000000012E /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				00000000000000000000012C /* ja */,
+				00000000000000000000012D /* en */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		00000000000000000000002A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SmallWriter.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = YDB85955WK;
+				ENABLE_APP_SANDBOX = YES;
+				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Small-Writer-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Small Writer";
+				INFOPLIST_KEY_CFBundleName = "Small Writer";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.1;
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.milknuts.smallwriter;
+				PRODUCT_NAME = "Small Writer";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		00000000000000000000002B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = SmallWriter.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = YDB85955WK;
+				ENABLE_APP_SANDBOX = YES;
+				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Small-Writer-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Small Writer";
+				INFOPLIST_KEY_CFBundleName = "Small Writer";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.1;
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.milknuts.smallwriter;
+				PRODUCT_NAME = "Small Writer";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		0000000000000000000000CC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YDB85955WK;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shiori.writer.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Small Writer";
+			};
+			name = Debug;
+		};
+		0000000000000000000000CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YDB85955WK;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shiori.writer.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Small Writer";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000002 /* Build configuration list for PBXProject "Small Writer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000028 /* Debug */,
+				000000000000000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000008 /* Build configuration list for PBXNativeTarget "Small Writer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000002A /* Debug */,
+				00000000000000000000002B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000000000000000000CE /* Build configuration list for PBXNativeTarget "SmallWriterUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000000000CC /* Debug */,
+				0000000000000000000000CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
 }
