@@ -3,17 +3,56 @@
 Continue your story on a clean page.
 Small Writer is a lightweight writing app for iPhone and Mac that puts your text and local storage first.
 
+## 1.5 (build 7) — December 13, 2026
+
+Includes Mac caret preservation, chapter teardown guards and direct title binding. See `Docs/Release-1.5.md` for validation and archive results. Earlier unreleased notes describe the status at the time of each change.
+
+## Guard Mac chapter-switch teardown (December 13, 2026 — unreleased)
+
+The Plus 1.0.3 (4) report shows EXC_BAD_ACCESS during SwiftUI layout; it does not identify an app-level cause. The original crash has not been reproduced.
+
+Mac editor teardown now invalidates its coordinator, detaches delegates/scroll observers/menu callbacks, and ignores queued focus, history, insertion, selection-restoration and count work after teardown. Internal composition tracking no longer emits UI observation changes. Caret-preserving text reconciliation remains in place.
+
+`Tests/VerifyMacEditorLifetime.py` exercises each app's production coordinator through 100 lifetimes and checks no writes or stale selection callbacks after teardown. Both Mac Release builds pass. Long-session crash reproduction remains unverified. No archive or upload performed; existing distributed builds do not include these changes.
+
+## Preserve Mac editing position (December 13, 2026 — unreleased)
+
+Plain-text AppKit editors no longer reapply unchanged model text on status/autosave refreshes, preserving native edits awaiting model propagation. Actual external text updates preserve caret/selection and viewport; marked-text composition remains protected. Viewport notifications do not override the editing position while focused.
+
+Off-screen regression checks exercise both apps with long text, 1,000 refreshes, pending native edits, selection/viewport preservation and shorter external text. The previous full-text replacement moved the selection to the end of a 126,892-character manuscript. Isolated Plus Mac UI checks confirmed mid-document edits and continued insertion at the same line after autosave in a 1,000-line manuscript. These checks do not establish the user's exact trigger; continued device testing is needed. Existing archives do not include this fix. No version change, archive or distribution performed.
+
+## 1.4 (build 6) — December 8, 2026
+
+See `Docs/Release-1.4.md` for changes and archive results. Earlier unreleased notes record the status at the time of each change.
+
+## Pull to sync the work list (December 8, 2026 — unreleased)
+
+On iPhone/iPad, pull down the work list to flush local changes and run the existing iCloud sync. Progress and results appear above the list. Concurrent syncs are not duplicated. If sync is off, its settings open without enabling it automatically. Existing editing/conflict protections remain in place. This matches Plus; Mac behavior is unchanged. Not archived or distributed.
+
+## Titles and reading interactions (December 8, 2026 — unreleased)
+
+- Tapping/clicking work and chapter titles preserves their current text.
+- Opening a chapter does not automatically focus its editor. Tap/click the manuscript or submit a chapter title to edit.
+- While not editing, pull more than 80 points beyond the top/bottom edge and release to open the previous/next chapter. Mac uses precise trackpad scrolling. First/last chapter boundaries are preserved. This is separate from work-list pull-to-sync.
+- iPhone reading-position restoration no longer overrides active editing/selection; delayed position notifications are checked against the current selection.
+
+## Next Update
+
+This update adds in-place chapter title editing, Return to move into the manuscript, insertion after a chosen chapter, more ways to delete chapters, and undo and redo for the Mac manuscript editor.
+
 ## Works and Chapters
 
-Tap + in the library to create a work. Tap a work or chapter title to enter a replacement. Leaving the field empty keeps the previous title. Use Add Chapter to create chapters and the chapter picker to switch between them. Chapters have one level.
+Tap + in the library to create a work. Tap the work title to enter a replacement. Leaving the field empty keeps the previous work title. You can edit a chapter title in place. Press Return in the chapter title field to start editing the manuscript.
 
-Open Manage Chapters beside the picker, or Reorder & Delete Chapters in the … menu. Use the arrows to reorder chapters. On iPhone, Edit also allows dragging. Deletion requires confirmation and permanently removes the chapter’s text and bookmarks. If you delete every chapter, use + to create another.
+Use Add Chapter to append a chapter and the chapter picker to switch chapters. On Mac, right-click a chapter in the sidebar or in Manage Chapters. On iPhone or iPad, touch and hold a chapter in Manage Chapters. Add Next Chapter inserts a blank chapter immediately after the chosen chapter and opens it. For example, the title after Prologue is Prologue2, and the title after Scene 9 is Scene 10.
+
+Open Manage Chapters beside the picker, or use Reorder & Delete Chapters in the … menu. Use the arrows to reorder chapters. On iPhone or iPad, Edit also allows dragging. To delete a chapter, use the context menu or the trash button in Manage Chapters. On iPhone or iPad, you can also swipe its row left. Confirm to remove the chapter text and bookmarks. If you delete every chapter, use + to create another.
 
 Swipe a work left in the library and tap Delete. Confirm to permanently delete its chapters, text, notes, and bookmarks. On Mac, right-click a work and choose Delete Work. Cancel leaves it unchanged. If deletion fails, the work remains in the library.
 
 ## Writing and Autosave
 
-Write in horizontal plain text. Changes automatically save to this device about 0.4 seconds after typing stops. Check for “Saved · On This Device” at the bottom. You can also tap Save. Character counts include spaces and line breaks. Done above the iPhone keyboard dismisses it.
+Write in horizontal plain text. Changes automatically save to this device about 0.4 seconds after typing stops. Check for “Saved · On This Device” at the bottom. You can also tap Save. Character counts include spaces and line breaks. Done above the iPhone keyboard dismisses it. In the Mac manuscript editor, press Command-Z to undo typing or pasting and Shift-Command-Z to redo it.
 
 If saving fails, an alert lets you retry while keeping your text on screen. Force-quitting before saving completes may lose the latest changes.
 
@@ -69,7 +108,7 @@ The circled i in the upper right opens this guide.
 
 Manuscripts are stored locally in SQLite. Reading positions and preferences stay on this device. Deleting the app also deletes its local data. Save dedicated backups outside the app, and export TXT copies as needed.
 
-iCloud/CloudKit sync has an initial implementation. Live two-device validation and production setup are still required before release. There is no general edit history. The app is in development for a free release.
+Use Replace in Search to replace text in manuscripts and notes. There is no general edit history. See the iCloud sync instructions below.
 
 ## Languages and Development
 

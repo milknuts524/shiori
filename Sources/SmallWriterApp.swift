@@ -21,6 +21,18 @@ struct LibraryView: View {
     @State private var chapterID: UUID?
     #if os(macOS)
     @State private var collapsedWork: UUID?
+    @State private var chapterDeletion: SidebarChapterDeletion?
+    #endif
+    #if os(iOS)
+    @State private var showsRefreshStatus = false
+    private func refreshCloudSync() async {
+        guard store.ready, !store.restoring, !store.replacing, !store.syncApplying else { return }
+        guard store.syncEnabled else { showingCloudSync = true; return }
+        showsRefreshStatus = true
+        guard !store.syncRunning else { return }
+        store.flush()
+        await store.synchronize()
+    }
     #endif
     @State private var showingCloudSync = false
     @State private var showingInfo = false
@@ -80,8 +92,39 @@ struct LibraryView: View {
             #if os(macOS)
             .navigationSplitViewColumnWidth(min: 210, ideal: 245, max: 400)
             #endif
+            #if os(iOS)
+            .refreshable { await refreshCloudSync() }
+            #endif
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 6) {
+                HStack {
+                    Spacer()
+                    Button { selected = store.create() } label: {
+                        Label("新しい作品", systemImage: "plus")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(!store.ready)
+                    .accessibilityIdentifier("createWork")
+                }
+                #if os(iOS)
+                if showsRefreshStatus {
+                    HStack(spacing: 6) {
+                        if store.syncRunning { ProgressView().controlSize(.small) }
+                        Text(store.syncStatus).font(.caption).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("pullSyncStatus")
+                    }
+                }
+                #endif
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.bar)
+                .overlay(alignment: .bottom) { Divider() }
+            }
             .navigationTitle("Small Writer")
-            .overlay { if store.novels.isEmpty { ContentUnavailableView("物語を書きはじめる", systemImage: "book.closed", description: Text("＋から新しい作品を作成できます")) } }
+            .overlay { if store.novels.isEmpty { ContentUnavailableView("物語を書きはじめる", systemImage: "book.closed", description: Text("＋から新しい作品を作成できます")).allowsHitTesting(false) } }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
@@ -98,7 +141,6 @@ struct LibraryView: View {
                 }
                 ToolbarItem(placement: .primaryAction) { Button { showingCloudSync = true } label: { Label("iCloud同期", systemImage: "icloud") }.accessibilityIdentifier("cloudSync") }
                 ToolbarItem(placement: .primaryAction) { Button { showingSearch = true } label: { Label("作品横断検索", systemImage: "magnifyingglass") }.accessibilityIdentifier("librarySearch") }
-                ToolbarItem(placement: .primaryAction) { Button { selected = store.create() } label: { Label("新しい作品", systemImage: "plus") }.disabled(!store.ready) }
                 ToolbarItem(placement: .primaryAction) { Button { showingInfo = true } label: { Label("Info・使い方", systemImage: "info.circle") }.accessibilityIdentifier("infoButton") }
             }
         } detail: {
@@ -139,6 +181,14 @@ struct LibraryView: View {
         } message: { novel in
             Text(L10n.format("「%@」の章・本文・資料・しおりを削除します。この操作は取り消せません。", novel.title))
         }
+        #if os(macOS)
+        .alert("章を削除しますか？", isPresented: Binding(get: { chapterDeletion != nil }, set: { if !$0 { chapterDeletion = nil } }), presenting: chapterDeletion) { request in
+            Button("削除", role: .destructive) { deleteSidebarChapter(request) }
+            Button("キャンセル", role: .cancel) {}
+        } message: { request in
+            Text("「\(request.chapter.title)」の本文と、この章のしおりを削除します。この操作は取り消せません。")
+        }
+        #endif
         .sheet(isPresented: $showingSearch) {
             LibrarySearchView(store: store, workID: selected) { hit in
                 searchTarget = hit
@@ -176,6 +226,11 @@ struct LibraryView: View {
     }
 
     #if os(macOS)
+    private struct SidebarChapterDeletion {
+        let workID: UUID
+        let chapter: Chapter
+    }
+
     private func sidebarChapters(_ novel: Novel) -> some View {
         ForEach(Array(novel.chapters.enumerated()), id: \.element.id) { offset, chapter in
             HStack(spacing: 6) {
@@ -205,8 +260,34 @@ struct LibraryView: View {
             .font(.subheadline)
             .padding(.leading, 12)
             .selectionDisabled()
+            .contextMenu {
+                Button("次の章を追加", systemImage: "plus") {
+                    guard let index = store.novels.firstIndex(where: { $0.id == novel.id }),
+                          let newChapter = store.novels[index].addChapter(after: chapter.id) else { return }
+                    chapterID = newChapter
+                    store.changed(novel.id)
+                    store.flush()
+                }
+                Button("削除", systemImage: "trash", role: .destructive) {
+                    chapterDeletion = SidebarChapterDeletion(workID: novel.id, chapter: chapter)
+                }
+            }
             .disabled(store.deleting.contains(novel.id))
         }
+    }
+
+    private func deleteSidebarChapter(_ request: SidebarChapterDeletion) {
+        guard !store.deleting.contains(request.workID),
+              let index = store.novels.firstIndex(where: { $0.id == request.workID }),
+              store.novels[index].chapters.contains(where: { $0.id == request.chapter.id }) else { return }
+        let id = request.chapter.id
+        store.novels[index].deleteChapter(id)
+        ReadingPosition.save(0, chapter: id)
+        if selected == request.workID, chapterID == id {
+            chapterID = store.novels[index].chapters.first?.id
+        }
+        store.changed(request.workID)
+        store.flush()
     }
 
     private func moveSidebarChapter(_ chapter: UUID, in work: UUID, by distance: Int) {

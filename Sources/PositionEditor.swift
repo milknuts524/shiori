@@ -40,6 +40,22 @@ enum ReadingPosition {
 
 #if os(iOS)
 import UIKit
+@discardableResult private func activateEditor(_ view: UITextView) -> Bool {
+    (view as? IntentTextView)?.permitsFocus = true
+    return view.becomeFirstResponder()
+}
+private final class IntentTextView: UITextView {
+    var permitsFocus = false
+    override var canBecomeFirstResponder: Bool { permitsFocus && super.canBecomeFirstResponder }
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if event?.type == .touches { permitsFocus = true }
+        return super.hitTest(point, with: event)
+    }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        permitsFocus = true
+        super.touchesBegan(touches, with: event)
+    }
+}
 
 struct PositionEditor: UIViewRepresentable {
     @Environment(\.isEnabled) private var isEnabled
@@ -48,17 +64,20 @@ struct PositionEditor: UIViewRepresentable {
     let jump: EditorJump
     var fontSize: Double = 16
     var darkBackground = false
+    var chapterStep: ((Int) -> Void)? = nil
     var tracksPosition = true
     var accessibilityID = "chapterEditor"
     var accessibilityName = "章の本文"
+    var focusRequest: Binding<UUID?>?
     var compositionChanged: (Bool) -> Void = { _ in }
     var editorFocusChanged: (UUID, Bool) -> Void = { _, _ in }
     let positionChanged: (Int) -> Void
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+        let view = IntentTextView()
         view.font = .systemFont(ofSize: CGFloat(fontSize))
         view.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 24, right: 16)
+        view.alwaysBounceVertical = tracksPosition
         view.keyboardDismissMode = .interactive
         view.accessibilityLabel = L10n.text(accessibilityName)
         view.accessibilityIdentifier = accessibilityID
@@ -84,11 +103,21 @@ struct PositionEditor: UIViewRepresentable {
     static func dismantleUIView(_ view: UITextView, coordinator: Coordinator) {
         coordinator.parent.editorFocusChanged(coordinator.editorID, false)
         coordinator.token = nil
+        coordinator.focusToken = nil
     }
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
         if view.isEditable != isEnabled { view.isEditable = isEnabled }
         if view.isUserInteractionEnabled != isEnabled { view.isUserInteractionEnabled = isEnabled }
+        if isEnabled, let focusRequest, let request = focusRequest.wrappedValue,
+           context.coordinator.focusToken != request {
+            context.coordinator.focusToken = request
+            DispatchQueue.main.async { [weak view, weak coordinator = context.coordinator] in
+                guard coordinator?.focusToken == request, focusRequest.wrappedValue == request,
+                      let view, view.isEditable, view.window != nil else { return }
+                if activateEditor(view) { focusRequest.wrappedValue = nil }
+            }
+        }
         context.coordinator.refreshShortcutButtons()
         if view.font?.pointSize != CGFloat(fontSize) { view.font = .systemFont(ofSize: CGFloat(fontSize)) }
         // Never replace marked text while the Japanese IME is composing.
@@ -101,7 +130,7 @@ struct PositionEditor: UIViewRepresentable {
             DispatchQueue.main.async {
                 guard context.coordinator.token == jump.token else { return }
                 defer { context.coordinator.restoring = false }
-                guard view.markedTextRange == nil, view.text == originalText,
+                guard !view.isFirstResponder, !view.isTracking, !view.isDragging, view.markedTextRange == nil, view.text == originalText,
                       view.selectedRange == originalSelection else { return }
                 let offset = min(max(0, jump.offset), (view.text as NSString).length)
                 view.layoutIfNeeded()
@@ -120,6 +149,7 @@ struct PositionEditor: UIViewRepresentable {
         var parent: PositionEditor
         let editorID = UUID()
         var token: UUID?
+        var focusToken: UUID?
         var restoring = false
         weak var textView: UITextView?
         private var shortcutButtons: [UIButton] = []
@@ -178,7 +208,7 @@ struct PositionEditor: UIViewRepresentable {
                     guard let view, view.window != nil else { return }
                     let length = (view.text as NSString).length
                     let start = min(selection.location, length)
-                    view.becomeFirstResponder()
+                    activateEditor(view)
                     view.selectedRange = NSRange(location: start, length: min(selection.length, length - start))
                 }
             }
@@ -229,23 +259,95 @@ struct PositionEditor: UIViewRepresentable {
             parent.editorFocusChanged(editorID, false)
             parent.compositionChanged(false)
         }
+        func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+            guard let view = scrollView as? UITextView, !view.isFirstResponder,
+                  !restoring, let move = parent.chapterStep else { return }
+            let top = -view.adjustedContentInset.top
+            let bottom = max(top, view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom)
+            if view.contentOffset.y < top - 80 { move(-1) }
+            else if view.contentOffset.y > bottom + 80 { move(1) }
+        }
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
-            guard !restoring, let view = scrollView as? UITextView,
+            guard !restoring, let view = scrollView as? UITextView, !view.isFirstResponder,
                   let position = view.closestPosition(to: CGPoint(x: view.textContainerInset.left + 5, y: view.contentOffset.y + view.adjustedContentInset.top + view.textContainerInset.top + 2)) else { return }
             let offset = view.offset(from: view.beginningOfDocument, to: position)
             if parent.tracksPosition { ReadingPosition.save(offset, chapter: parent.chapterID) }
-            DispatchQueue.main.async { self.parent.positionChanged(offset) }
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, let view, !self.restoring else { return }
+                if view.isFirstResponder && view.selectedRange.location != offset { return }
+                self.parent.positionChanged(offset)
+            }
         }
         func textViewDidChangeSelection(_ view: UITextView) {
             guard !restoring, view.isFirstResponder else { return }
             let offset = view.selectedRange.location
             if parent.tracksPosition { ReadingPosition.save(offset, chapter: parent.chapterID) }
-            DispatchQueue.main.async { self.parent.positionChanged(offset) }
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, let view, !self.restoring else { return }
+                if view.isFirstResponder && view.selectedRange.location != offset { return }
+                self.parent.positionChanged(offset)
+            }
         }
     }
 }
 #else
 import AppKit
+// BEGIN MacEditorTextSync (also exercised by VerifyMacCaret.py)
+private final class MacEditorTextSync {
+    private var modelText: String
+    private(set) var applying = false
+    init(_ text: String) { modelText = text }
+    @discardableResult func update(_ model: String, in view: NSTextView) -> Bool {
+        // Status/autosave refreshes must not replace a newer native draft with an unchanged model.
+        guard !view.hasMarkedText(), model != modelText else { return false }
+        modelText = model
+        guard view.string != model else { return false }
+        let selection = view.selectedRanges.map { $0.rangeValue }
+        let origin = view.enclosingScrollView?.contentView.bounds.origin
+        applying = true
+        defer { applying = false }
+        view.string = model
+        let length = (model as NSString).length
+        let restored = selection.map { range -> NSValue in
+            let start = min(range.location, length)
+            return NSValue(range: NSRange(location: start, length: min(range.length, length - start)))
+        }
+        view.setSelectedRanges(restored, affinity: .downstream, stillSelecting: false)
+        if let origin, let scroll = view.enclosingScrollView {
+            scroll.contentView.scroll(to: origin)
+            scroll.reflectScrolledClipView(scroll.contentView)
+        }
+        return true
+    }
+}
+// END MacEditorTextSync
+@discardableResult private func activateEditor(_ view: NSTextView) -> Bool {
+    (view as? ManuscriptTextView)?.permitsFocus = true
+    return view.window?.makeFirstResponder(view) ?? false
+}
+private final class ManuscriptTextView: NSTextView {
+    var chapterStep: ((Int) -> Void)?
+    private var edgePull: CGFloat = 0
+    override func scrollWheel(with event: NSEvent) {
+        if event.phase == .began { edgePull = 0 }
+        if window?.firstResponder !== self, event.hasPreciseScrollingDeltas, let scroll = enclosingScrollView {
+            let y = scroll.contentView.bounds.minY
+            let bottom = max(0, bounds.height - scroll.contentView.bounds.height)
+            if (y <= 1 && event.scrollingDeltaY > 0) || (y >= bottom - 1 && event.scrollingDeltaY < 0) {
+                edgePull += event.scrollingDeltaY
+            } else if abs(event.scrollingDeltaY) > 0 { edgePull = 0 }
+            if event.phase == .ended {
+                if edgePull > 80 { chapterStep?(-1) }
+                else if edgePull < -80 { chapterStep?(1) }
+                edgePull = 0
+            }
+        }
+        super.scrollWheel(with: event)
+    }
+    var permitsFocus = false
+    override var acceptsFirstResponder: Bool { permitsFocus && super.acceptsFirstResponder }
+    override func mouseDown(with event: NSEvent) { permitsFocus = true; super.mouseDown(with: event) }
+}
 struct PositionEditor: NSViewRepresentable {
     @Environment(\.isEnabled) private var isEnabled
     @Binding var text: String
@@ -253,17 +355,21 @@ struct PositionEditor: NSViewRepresentable {
     let jump: EditorJump
     var fontSize: Double = 16
     var darkBackground = false
+    var chapterStep: ((Int) -> Void)? = nil
     var tracksPosition = true
     var accessibilityID = "chapterEditor"
     var accessibilityName = "章の本文"
+    var focusRequest: Binding<UUID?>?
     var compositionChanged: (Bool) -> Void = { _ in }
     var editorFocusChanged: (UUID, Bool) -> Void = { _, _ in }
     let positionChanged: (Int) -> Void
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeNSView(context: Context) -> NSScrollView {
-        let scroll = NSTextView.scrollableTextView()
+        let scroll = ManuscriptTextView.scrollableTextView()
         let view = scroll.documentView as! NSTextView
+        (view as? ManuscriptTextView)?.chapterStep = chapterStep
         view.isRichText = false
+        view.allowsUndo = tracksPosition
         view.setAccessibilityIdentifier(accessibilityID)
         view.setAccessibilityLabel(L10n.text(accessibilityName))
         view.font = .systemFont(ofSize: CGFloat(fontSize))
@@ -272,21 +378,34 @@ struct PositionEditor: NSViewRepresentable {
         view.delegate = context.coordinator
         scroll.contentView.postsBoundsChangedNotifications = true
         context.coordinator.observer = NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: scroll.contentView, queue: .main) { [weak coordinator = context.coordinator, weak view] _ in
-            guard let coordinator, !coordinator.restoring, let view else { return }
+            guard let coordinator, coordinator.active, !coordinator.restoring, !coordinator.textSync.applying, let view, view.window?.firstResponder !== view else { return }
             let offset = view.characterIndexForInsertion(at: NSPoint(x: 20, y: view.visibleRect.minY + 15))
             if coordinator.parent.tracksPosition { ReadingPosition.save(offset, chapter: coordinator.parent.chapterID) }
-            DispatchQueue.main.async { coordinator.parent.positionChanged(offset) }
+            DispatchQueue.main.async { [weak coordinator] in
+                guard let coordinator, coordinator.active, !coordinator.restoring else { return }
+                coordinator.parent.positionChanged(offset)
+            }
         }
         return scroll
     }
     static func dismantleNSView(_ scroll: NSScrollView, coordinator: Coordinator) {
-        coordinator.parent.editorFocusChanged(coordinator.editorID, false)
-        coordinator.token = nil
+        coordinator.invalidate(scroll)
     }
     func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard context.coordinator.active else { return }
         context.coordinator.parent = self
         let view = scroll.documentView as! NSTextView
+        (view as? ManuscriptTextView)?.chapterStep = chapterStep
         if view.isEditable != isEnabled { view.isEditable = isEnabled }
+        if isEnabled, let focusRequest, let request = focusRequest.wrappedValue,
+           context.coordinator.focusToken != request {
+            context.coordinator.focusToken = request
+            DispatchQueue.main.async { [weak view, weak coordinator = context.coordinator] in
+                guard coordinator?.active == true, coordinator?.focusToken == request, focusRequest.wrappedValue == request,
+                      let view, view.isEditable, let window = view.window else { return }
+                if activateEditor(view) { focusRequest.wrappedValue = nil }
+            }
+        }
         let background: NSColor = darkBackground ? .black : .textBackgroundColor
         let foreground: NSColor = darkBackground ? .white : .textColor
         if view.backgroundColor != background { view.backgroundColor = background }
@@ -296,16 +415,18 @@ struct PositionEditor: NSViewRepresentable {
         view.drawsBackground = true
         scroll.drawsBackground = true
         if view.font?.pointSize != CGFloat(fontSize) { view.font = .systemFont(ofSize: CGFloat(fontSize)) }
-        if !view.hasMarkedText() && view.string != text { view.string = text }
+        if context.coordinator.textSync.update(text, in: view) {
+            context.coordinator.manuscriptUndo.removeAllActions()
+        }
         if context.coordinator.token != jump.token {
             context.coordinator.token = jump.token
             context.coordinator.restoring = true
             let originalText = view.string
             let originalSelection = view.selectedRange()
             DispatchQueue.main.async {
-                guard context.coordinator.token == jump.token else { return }
+                guard context.coordinator.active, context.coordinator.token == jump.token else { return }
                 defer { context.coordinator.restoring = false }
-                guard !view.hasMarkedText(), view.string == originalText,
+                guard view.window?.firstResponder !== view, !view.hasMarkedText(), view.string == originalText,
                       view.selectedRange() == originalSelection else { return }
                 let offset = min(max(0, jump.offset), (view.string as NSString).length)
                 let range = NSRange(location: offset, length: min(jump.length, (view.string as NSString).length - offset))
@@ -321,29 +442,55 @@ struct PositionEditor: NSViewRepresentable {
         }
     }
     final class Coordinator: NSObject, NSTextViewDelegate {
+        private(set) var active = true
+        fileprivate let textSync: MacEditorTextSync
         var parent: PositionEditor
         let editorID = UUID()
         var token: UUID?
+        var focusToken: UUID?
         var restoring = false
         var observer: NSObjectProtocol?
-        init(_ parent: PositionEditor) { self.parent = parent }
+        let manuscriptUndo = UndoManager()
+        func undoManager(for view: NSTextView) -> UndoManager? { view.allowsUndo ? manuscriptUndo : nil }
+        init(_ parent: PositionEditor) { self.parent = parent; textSync = MacEditorTextSync(parent.text) }
+        func invalidate(_ scroll: NSScrollView) {
+            guard active else { return }
+            active = false
+            token = nil
+            if let observer { NotificationCenter.default.removeObserver(observer); self.observer = nil }
+            if let view = scroll.documentView as? NSTextView {
+                view.delegate = nil
+                if let manuscript = view as? ManuscriptTextView {
+                    manuscript.chapterStep = nil
+                }
+            }
+            focusToken = nil
+            manuscriptUndo.removeAllActions()
+            parent.editorFocusChanged(editorID, false)
+            parent.compositionChanged(false)
+        }
         deinit { if let observer { NotificationCenter.default.removeObserver(observer) } }
         func textDidChange(_ notification: Notification) {
-            guard let view = notification.object as? NSTextView else { return }
+            guard active, !textSync.applying, let view = notification.object as? NSTextView else { return }
             parent.compositionChanged(view.hasMarkedText())
             guard !view.hasMarkedText() else { return }
             parent.text = view.string
         }
-        func textDidBeginEditing(_ notification: Notification) { parent.editorFocusChanged(editorID, true) }
+        func textDidBeginEditing(_ notification: Notification) { if active { parent.editorFocusChanged(editorID, true) } }
         func textDidEndEditing(_ notification: Notification) {
+            guard active else { return }
             parent.editorFocusChanged(editorID, false)
             parent.compositionChanged(false)
         }
         func textViewDidChangeSelection(_ notification: Notification) {
-            guard !restoring, let view = notification.object as? NSTextView else { return }
+            guard active, !restoring, !textSync.applying, let view = notification.object as? NSTextView else { return }
             let offset = view.selectedRange().location
             if parent.tracksPosition { ReadingPosition.save(offset, chapter: parent.chapterID) }
-            DispatchQueue.main.async { self.parent.positionChanged(offset) }
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self, self.active, let view, !self.restoring else { return }
+                if view.window?.firstResponder === view && view.selectedRange().location != offset { return }
+                self.parent.positionChanged(offset)
+            }
         }
     }
 }

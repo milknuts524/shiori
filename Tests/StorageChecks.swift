@@ -32,6 +32,19 @@ import SQLite3
         novel.bookmarks = [Bookmark(chapterID: novel.chapters[0].id, offset: 3, label: "目印")]
         let copy = novel.duplicated()
         precondition(copy.writingNotes == novel.writingNotes)
+        let originalFollowing = Chapter(title: "既存の章", text: "この本文を保持")
+        for (title, expected) in [
+            ("プロローグ", "プロローグ2"), ("プロローグ2", "プロローグ3"),
+            ("Scene 9", "Scene 10"), ("第1章", "第2章"), ("", "2")
+        ] {
+            let original = Chapter(title: title, text: "元の本文")
+            var work = Novel(chapters: [original, originalFollowing])
+            precondition(work.addChapter(after: UUID()) == nil)
+            let id = work.addChapter(after: original.id)
+            precondition(work.chapters.count == 3 && work.chapters[1].id == id)
+            precondition(work.chapters[1].title == expected && work.chapters[1].text.isEmpty)
+            precondition(work.chapters[0] == original && work.chapters[2] == originalFollowing)
+        }
         var chapterTest = novel
         let first = chapterTest.chapters[0].id
         let second = chapterTest.chapters[1].id
@@ -45,6 +58,9 @@ import SQLite3
         precondition(chapterTest.writingNotes == novel.writingNotes)
         chapterTest.deleteChapter(second)
         precondition(chapterTest.chapters.isEmpty)
+        let replacementChapter = chapterTest.addChapter()
+        precondition(chapterTest.chapters == [Chapter(id: replacementChapter, title: Chapter.numberedTitle(1))])
+        precondition(chapterTest.writingNotes == novel.writingNotes)
         precondition(copy.id != novel.id)
         precondition(copy.chapters[0].id != novel.chapters[0].id)
         precondition(copy.chapters[0].text == novel.chapters[0].text)

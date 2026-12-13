@@ -19,7 +19,7 @@ import Observation
     func setEditorFocused(_ editor: UUID, _ focused: Bool) {
         if focused { focusedEditors.insert(editor) } else { focusedEditors.remove(editor) }
     }
-    private var composingWindows: Set<UUID> = []
+    @ObservationIgnored private var composingWindows: Set<UUID> = []
     func setComposing(_ active: Bool, window: UUID) {
         if active { composingWindows.insert(window) } else { composingWindows.remove(window) }
     }

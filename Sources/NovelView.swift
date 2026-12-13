@@ -44,6 +44,7 @@ struct NovelView: View {
     @AppStorage("dualReferenceVisible") private var dualReferenceVisible = true
     private var usesDualReferences: Bool { roomyEditor && dualReferenceVisible }
     #endif
+    @State private var manuscriptFocusRequest: UUID?
     @State private var jump = EditorJump(offset: 0)
     @State private var position = 0
     @State private var showingBookmarks = false
@@ -203,12 +204,14 @@ struct NovelView: View {
             applySearchTarget()
         }
         .onDisappear { compositionChanged(false) }
+        .onChange(of: writingSection) { if !writingSection { manuscriptFocusRequest = nil } }
         .onChange(of: searchTarget) { applySearchTarget() }
         .onChange(of: novel) { changed() }
         .onChange(of: novel.chapters.map(\.id)) {
             if index == nil { chapterID = novel.chapters.first?.id }
         }
         .onChange(of: chapterID) {
+            manuscriptFocusRequest = nil
             if let chapterID, index != nil { UserDefaults.standard.set(chapterID.uuidString, forKey: chapterKey) }
             restorePosition()
             if let hit = pendingChapterSearch, hit.chapterID == chapterID {
@@ -242,6 +245,22 @@ struct NovelView: View {
         }
         #endif
     }
+    // An outgoing editor can still receive a delegate callback after a chapter is moved or removed.
+    private func chapterBinding(_ chapter: Chapter) -> Binding<Chapter> {
+        Binding(
+            get: { novel.chapters.first(where: { $0.id == chapter.id }) ?? chapter },
+            set: { updated in
+                guard let index = novel.chapters.firstIndex(where: { $0.id == chapter.id }) else { return }
+                novel.chapters[index] = updated
+            }
+        )
+    }
+
+    private func moveChapter(_ direction: Int) {
+        guard let index, novel.chapters.indices.contains(index + direction) else { return }
+        manuscriptFocusRequest = nil
+        chapterID = novel.chapters[index + direction].id
+    }
     private var manuscript: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
@@ -267,17 +286,22 @@ struct NovelView: View {
                     Button("保存", action: flush)
                 }.font(.caption).foregroundStyle(.secondary).padding(12)
             } else if let index {
-                ClearTitleField(label: "章の名前", text: $novel.chapters[index].title, identifier: "chapterTitle")
-                    .id(novel.chapters[index].id)
+                let chapter = novel.chapters[index]
+                let binding = chapterBinding(chapter)
+                ClearTitleField(label: "章の名前", text: binding.title, identifier: "chapterTitle") {
+                    manuscriptFocusRequest = UUID()
+                }
+                    .id(chapter.id)
                     .font(.subheadline).padding(.horizontal, 16).padding(.vertical, 6)
-                PositionEditor(text: $novel.chapters[index].text, chapterID: novel.chapters[index].id, jump: jump, fontSize: editorFontSize, darkBackground: blackCanvas, compositionChanged: compositionChanged, editorFocusChanged: { id, focused in
+                PositionEditor(text: binding.text, chapterID: chapter.id, jump: jump, fontSize: editorFontSize,
+                               darkBackground: blackCanvas, chapterStep: moveChapter, focusRequest: $manuscriptFocusRequest, compositionChanged: compositionChanged, editorFocusChanged: { id, focused in
                     if focused { activeTab = "執筆" }
                     editorFocusChanged(id, focused)
                 }) { position = $0 }
-                    .id(novel.chapters[index].id)
+                    .id(chapter.id)
                 Divider()
                 HStack {
-                    Text("\(novel.chapters[index].text.count)文字")
+                    Text("\(chapter.text.count)文字")
                     Spacer()
                     Text(status)
                     Button("保存", action: flush).keyboardShortcut("s")
@@ -405,18 +429,14 @@ struct ClearTitleField: View {
     let label: String
     @Binding var text: String
     let identifier: String
-    @State private var draft = ""
+    var submitted: () -> Void = {}
     @FocusState private var editing: Bool
     var body: some View {
-        TextField(LocalizedStringKey(label), text: $draft)
+        TextField(LocalizedStringKey(label), text: $text)
             .textFieldStyle(.plain)
             .focused($editing)
             .accessibilityIdentifier(identifier)
-            .onAppear { draft = text }
-            .onChange(of: editing) { _, active in draft = active ? "" : text }
-            .onChange(of: draft) { if editing && !draft.isEmpty { text = draft } }
-            .onChange(of: text) { if !editing { draft = text } }
-            .onSubmit { editing = false }
+            .onSubmit { editing = false; submitted() }
     }
 }
 
@@ -446,7 +466,22 @@ struct ChapterManager: View {
                             .disabled(index == novel.chapters.count - 1).accessibilityLabel("\(chapter.title)を下へ").accessibilityIdentifier("chapterDown")
                         Button(role: .destructive) { deletion = chapter } label: { Image(systemName: "trash") }
                             .accessibilityLabel("\(chapter.title)を削除").accessibilityIdentifier("chapterDelete")
-                    }.buttonStyle(.borderless)
+                    }
+                    .buttonStyle(.borderless)
+                    .contextMenu {
+                        Button("次の章を追加", systemImage: "plus") {
+                            guard let newChapter = novel.addChapter(after: chapter.id) else { return }
+                            selected = newChapter
+                            persist()
+                            dismiss()
+                        }
+                        Button("削除", systemImage: "trash", role: .destructive) { deletion = chapter }
+                    }
+                    #if os(iOS)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("削除") { deletion = chapter }.tint(.red)
+                    }
+                    #endif
                 }
                 .onMove { source, destination in novel.chapters.move(fromOffsets: source, toOffset: destination); persist() }
             }

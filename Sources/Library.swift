@@ -107,6 +107,21 @@ struct Novel: Codable, Identifiable, Hashable {
         return chapter.id
     }
 
+    mutating func addChapter(after id: UUID) -> UUID? {
+        guard let index = chapters.firstIndex(where: { $0.id == id }) else { return nil }
+        let title = chapters[index].title
+        let nextTitle: String
+        if let range = title.range(of: "[0-9]+(?=章?$)", options: .regularExpression),
+           let number = Int(title[range]), number < Int.max {
+            nextTitle = title.replacingCharacters(in: range, with: String(number + 1))
+        } else {
+            nextTitle = title + "2"
+        }
+        let chapter = Chapter(title: nextTitle)
+        chapters.insert(chapter, at: index + 1)
+        return chapter.id
+    }
+
     mutating func moveChapter(_ id: UUID, by distance: Int) {
         guard let index = chapters.firstIndex(where: { $0.id == id }), chapters.indices.contains(index + distance) else { return }
         chapters.swapAt(index, index + distance)
