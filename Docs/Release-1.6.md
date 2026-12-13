@@ -24,4 +24,10 @@ English: Fixed iCloud sync unexpectedly switching off. Cloud icons now distingui
 
 ## Archive・Distribute
 
-作成・送信中。審査提出は別途行う。
+iOS・Macとも2026年12月14日にRelease Archive成功。署名と本体／dSYM UUID一致を確認。8:56 JSTまでに両送信ログでUpload succeeded／EXPORT SUCCEEDEDを確認。Apple側で処理中。審査提出は行っていない。
+
+- Archive対象ソース：`1e392f9`
+- iOS: `~/Library/Developer/Xcode/Archives/2026-12-14/Small Writer iOS 1.6 (8).xcarchive`
+- macOS: `~/Library/Developer/Xcode/Archives/2026-12-14/Small Writer macOS 1.6 (8).xcarchive`
+
+分離したPlusのMac検証用アプリでも、オフ表示→オン操作→同期不可でもオン保持・感嘆符付き雲・状態説明を確認。検証用アプリはCloudKit権限を外した専用保存先を使用し、ユーザーの作品を送信していない。
