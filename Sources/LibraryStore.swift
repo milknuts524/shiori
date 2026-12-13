@@ -9,10 +9,22 @@ import Observation
     var syncEnabled = UserDefaults.standard.bool(forKey: "cloudSyncEnabled") {
         didSet {
             UserDefaults.standard.set(syncEnabled, forKey: "cloudSyncEnabled")
-            if !syncEnabled { syncStatus = L10n.text("iCloud同期はオフ") }
+            syncNeedsAttention = false
+            syncStatus = L10n.text(syncEnabled ? "iCloud同期待ち" : "iCloud同期はオフ")
         }
     }
-    var syncStatus = L10n.text("iCloud同期はオフ")
+    var syncNeedsAttention = false
+    var syncSymbol: String {
+        if !syncEnabled { return "icloud.slash" }
+        if syncRunning { return "arrow.triangle.2.circlepath.icloud" }
+        return syncNeedsAttention ? "exclamationmark.icloud" : "icloud.fill"
+    }
+    var syncIndicatorLabel: String {
+        if !syncEnabled { return L10n.text("iCloud同期：オフ") }
+        if syncRunning { return L10n.text("iCloud同期：オン・同期中") }
+        return L10n.text(syncNeedsAttention ? "iCloud同期：オン・確認が必要" : "iCloud同期：オン")
+    }
+    var syncStatus = L10n.text(UserDefaults.standard.bool(forKey: "cloudSyncEnabled") ? "iCloud同期待ち" : "iCloud同期はオフ")
     var syncRunning = false
     private(set) var syncApplying = false
     @ObservationIgnored private var focusedEditors: Set<UUID> = []

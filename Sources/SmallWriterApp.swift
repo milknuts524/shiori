@@ -139,13 +139,13 @@ struct LibraryView: View {
                     .disabled(!store.ready || store.restoring)
                     .accessibilityIdentifier("backupMenu")
                 }
-                ToolbarItem(placement: .primaryAction) { Button { showingCloudSync = true } label: { Label("iCloud同期", systemImage: "icloud") }.accessibilityIdentifier("cloudSync") }
+                ToolbarItem(placement: .primaryAction) { Button { showingCloudSync = true } label: { Label(store.syncIndicatorLabel, systemImage: store.syncSymbol) }.help(store.syncIndicatorLabel + "\n" + store.syncStatus).accessibilityLabel(store.syncIndicatorLabel).accessibilityIdentifier("cloudSync") }
                 ToolbarItem(placement: .primaryAction) { Button { showingSearch = true } label: { Label("作品横断検索", systemImage: "magnifyingglass") }.accessibilityIdentifier("librarySearch") }
                 ToolbarItem(placement: .primaryAction) { Button { showingInfo = true } label: { Label("Info・使い方", systemImage: "info.circle") }.accessibilityIdentifier("infoButton") }
             }
         } detail: {
             if let selected, let index = store.novels.firstIndex(where: { $0.id == selected }) {
-                NovelView(novel: $store.novels[index], chapterID: $chapterID, status: store.status, changed: { store.changed(selected) }, flush: { store.flush() }, duplicate: { self.selected = store.duplicate(selected) }, searchTarget: searchTarget, openSearch: { showingSearch = true }, compositionChanged: { store.setComposing($0, window: editorWindow) }, openSync: { showingCloudSync = true }, editorFocusChanged: { store.setEditorFocused($0, $1) }).disabled(store.deleting.contains(selected)).id(selected)
+                NovelView(novel: $store.novels[index], chapterID: $chapterID, status: store.status, changed: { store.changed(selected) }, flush: { store.flush() }, duplicate: { self.selected = store.duplicate(selected) }, searchTarget: searchTarget, openSearch: { showingSearch = true }, syncSymbol: store.syncSymbol, syncLabel: store.syncIndicatorLabel, compositionChanged: { store.setComposing($0, window: editorWindow) }, openSync: { showingCloudSync = true }, editorFocusChanged: { store.setEditorFocused($0, $1) }).disabled(store.deleting.contains(selected)).id(selected)
             } else { ContentUnavailableView("あなたの物語に、続きを。", systemImage: "pencil.line", description: Text("作品を選択するか、新しく作成してください")) }
         }
         #if os(iOS)

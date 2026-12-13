@@ -3,6 +3,10 @@
 Continue your story on a clean page.
 Small Writer is a lightweight writing app for iPhone and Mac that puts your text and local storage first.
 
+## 1.6 (build 8) — December 14, 2026
+
+Preserves the iCloud sync preference and shows cloud-state icons. See `Docs/Release-1.6.md` for validation and upload status. If the preference was already off, enable it once manually.
+
 ## 1.5 (build 7) — December 13, 2026
 
 Includes Mac caret preservation, chapter teardown guards and direct title binding. See `Docs/Release-1.5.md` for validation and archive results. Earlier unreleased notes describe the status at the time of each change.

@@ -185,3 +185,11 @@
 "下の資料" = "Lower Reference";
 
 "次の章を追加" = "Add Next Chapter";
+
+"iCloudを確認しています。オン設定は保持しています。" = "Checking iCloud. Sync remains enabled.";
+"iCloud同期はオン・一時停止中。端末の原稿は保持しています。" = "iCloud sync is on but paused. Local manuscripts are retained.";
+"iCloud同期：オフ" = "iCloud Sync: Off";
+"iCloud同期：オン" = "iCloud Sync: On";
+"iCloud同期：オン・同期中" = "iCloud Sync: On, syncing";
+"iCloud同期：オン・確認が必要" = "iCloud Sync: On, attention needed";
+"オン設定は手動でオフにするまで保持します。通信やアカウントの問題では同期だけを一時停止します。" = "Sync stays enabled until you turn it off. Connection or account issues pause synchronization only.";

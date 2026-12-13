@@ -254,7 +254,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = SmallWriter.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-			CURRENT_PROJECT_VERSION = 7;
+			CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = YDB85955WK;
 				ENABLE_APP_SANDBOX = YES;
 				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
@@ -270,7 +270,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-			MARKETING_VERSION = 1.5;
+			MARKETING_VERSION = 1.6;
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.milknuts.smallwriter;
 				PRODUCT_NAME = "Small Writer";
@@ -289,7 +289,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = SmallWriter.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-			CURRENT_PROJECT_VERSION = 7;
+			CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = YDB85955WK;
 				ENABLE_APP_SANDBOX = YES;
@@ -306,7 +306,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-			MARKETING_VERSION = 1.5;
+			MARKETING_VERSION = 1.6;
 				OTHER_LDFLAGS = "-lsqlite3";
 				PRODUCT_BUNDLE_IDENTIFIER = com.milknuts.smallwriter;
 				PRODUCT_NAME = "Small Writer";

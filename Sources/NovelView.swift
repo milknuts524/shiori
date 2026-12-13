@@ -34,6 +34,8 @@ struct NovelView: View {
     let duplicate: () -> Void
     let searchTarget: SearchHit?
     let openSearch: () -> Void
+    var syncSymbol = "icloud.slash"
+    var syncLabel = L10n.text("iCloud同期：オフ")
     var compositionChanged: (Bool) -> Void = { _ in }
     var openSync: () -> Void = {}
     var editorFocusChanged: (UUID, Bool) -> Void = { _, _ in }
@@ -130,7 +132,7 @@ struct NovelView: View {
                     }
                     Button("章の並べ替え・削除", systemImage: "list.bullet") { showingChapters = true }
                     Button("作品横断検索", systemImage: "magnifyingglass", action: openSearch)
-                    Button("iCloud同期", systemImage: "icloud", action: openSync).accessibilityIdentifier("workCloudSync")
+                    Button(syncLabel, systemImage: syncSymbol, action: openSync).accessibilityIdentifier("workCloudSync")
                     Divider()
                     Button("ここにしおりを挟む", systemImage: "bookmark") { addBookmark() }.disabled(index == nil)
                     Button("しおり一覧", systemImage: "list.bullet") { showingBookmarks = true }
