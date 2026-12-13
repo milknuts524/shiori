@@ -28,3 +28,15 @@ English: Fixed editing-position changes on Mac, improved stability when switchin
 - macOS: `~/Library/Developer/Xcode/Archives/2026-12-13/Small Writer macOS 1.5 (7).xcarchive`
 
 タイトル欄の共通実装を直接バインディングへ変更。PlusのMac検証用アプリで、作品名のクリック・末尾への加筆・別欄へ移動して再クリックした後も元の作品名が残ることを確認。
+
+## Distribute結果（2026年12月13日）
+
+iOS・MacともApp Store Connectへの送信成功。13:55 JSTまでに両ログの`Upload succeeded`／`EXPORT SUCCEEDED`を確認。Apple側で処理中。審査提出・既存申請の取り下げは行っていない。
+
+### 申請用（iOS）
+
+作品名・章名の編集時に文字が消える問題を修正しました。
+
+### 申請用（Mac）
+
+編集中にカーソルが章末へ移動する問題を修正しました。章切替時の安定性を改善し、作品名・章名の編集時に文字が消える問題を修正しました。
