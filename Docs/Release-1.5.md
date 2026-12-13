@@ -21,4 +21,10 @@ English: Fixed editing-position changes on Mac, improved stability when switchin
 
 ## Archive・GitHub
 
-作成・確認中。App Store Connectへの送信と審査提出は別途行う。
+2026年12月13日、iOS・Mac両方のRelease Archive成功。署名と本体／dSYMのUUID一致を確認。App Store Connectへの送信・審査提出は未実施。
+
+- Archive対象ソース：`09e9f26`
+- iOS: `~/Library/Developer/Xcode/Archives/2026-12-13/Small Writer iOS 1.5 (7).xcarchive`
+- macOS: `~/Library/Developer/Xcode/Archives/2026-12-13/Small Writer macOS 1.5 (7).xcarchive`
+
+タイトル欄の共通実装を直接バインディングへ変更。PlusのMac検証用アプリで、作品名のクリック・末尾への加筆・別欄へ移動して再クリックした後も元の作品名が残ることを確認。
